@@ -1,0 +1,9 @@
+export const DRAWER_WIDTH_RATIO = 0.82;
+export const DRAWER_MAX_WIDTH = 340;
+export const DRAWER_OPEN_MS = 240;
+export const DRAWER_CLOSE_MS = 200;
+export const DRAWER_SNAP_MS = 180;
+export const SWIPE_START_DX = -8;
+export const SWIPE_AXIS_RATIO = 1.3;
+export const SWIPE_CLOSE_RATIO = 0.3;
+export const SWIPE_CLOSE_VELOCITY = -0.45;
