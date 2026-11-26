@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "notes-app",
-    "slug": "notes-app",
+    "name": "onyx-app",
+    "slug": "onyx-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "notesapp",
+    "scheme": "onyxapp",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#141417",
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.notesapp.local",
+      "package": "com.onyxapp.local",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#141417",
