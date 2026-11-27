@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "onyx-app",
-    "slug": "onyx-app",
+    "name": "Onyx",
+    "slug": "onyx",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -28,6 +28,11 @@
     "plugins": [
       "expo-router",
       "expo-sqlite"
-    ]
+    ],
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#141417"
+    }
   }
 }
