@@ -177,7 +177,7 @@ export default function HomeScreen() {
             <Text style={styles.menuLabel}>Menu</Text>
           </Pressable>
           <View style={styles.headingWrap}>
-            <Text style={styles.kicker}>Notes</Text>
+            <Text style={styles.kicker}>Onyx</Text>
             <Text style={styles.heading} numberOfLines={1}>
               {heading}
             </Text>

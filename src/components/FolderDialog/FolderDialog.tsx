@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 
 import { colors, folderPalette } from '../../theme';
@@ -27,7 +28,6 @@ export function FolderDialog({
   return (
     <DialogModal visible={visible} onClose={onClose}>
       <FolderDialogBody
-        key={`${title}-${initialName}-${initialColor}-${visible}`}
         title={title}
         initialName={initialName}
         initialColor={initialColor}
@@ -47,17 +47,23 @@ function FolderDialogBody({
 }: FolderDialogBodyProps) {
   const [name, setName] = useState(initialName);
   const [color, setColor] = useState(initialColor);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => inputRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <View>
       <Text style={styles.title}>{title}</Text>
       <TextInput
+        ref={inputRef}
         value={name}
         onChangeText={setName}
         placeholder="Folder name"
         placeholderTextColor={colors.textFaint}
         style={styles.input}
-        autoFocus
         returnKeyType="done"
         onSubmitEditing={() => {
           if (name.trim().length > 0) {

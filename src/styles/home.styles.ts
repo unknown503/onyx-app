@@ -38,9 +38,10 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   kicker: {
-    color: colors.textFaint,
-    fontSize: 11,
-    letterSpacing: 1.1,
+    color: colors.accentSoft,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 3.2,
     textTransform: 'uppercase',
   },
   heading: {

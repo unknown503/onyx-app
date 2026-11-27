@@ -198,6 +198,24 @@ export default function NoteScreen() {
     enqueueSave();
   }
 
+  function isUnsavedEmpty() {
+    const draft = draftRef.current;
+    return (
+      !noteIdRef.current &&
+      draft.title.trim().length === 0 &&
+      draft.body.trim().length === 0 &&
+      !draft.pinned
+    );
+  }
+
+  function onTrashPress() {
+    if (isUnsavedEmpty()) {
+      leave();
+      return;
+    }
+    setTrashConfirmOpen(true);
+  }
+
   function confirmMoveToTrash() {
     setTrashConfirmOpen(false);
     void (async () => {
@@ -262,7 +280,7 @@ export default function NoteScreen() {
             {pinned ? 'Pinned' : 'Pin'}
           </Text>
         </Pressable>
-        <Pressable onPress={() => setTrashConfirmOpen(true)} style={styles.toolButton}>
+        <Pressable onPress={onTrashPress} style={styles.toolButton}>
           <Text style={styles.danger}>Trash</Text>
         </Pressable>
       </View>
