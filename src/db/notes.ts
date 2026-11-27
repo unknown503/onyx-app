@@ -150,7 +150,10 @@ export type SaveNoteInput = {
   pinned: boolean;
 };
 
-export async function saveNote(db: SQLiteDatabase, input: SaveNoteInput): Promise<string> {
+export async function saveNote(
+  db: SQLiteDatabase,
+  input: SaveNoteInput,
+): Promise<{ id: string; updatedAt: string }> {
   const id = input.id ?? createId();
   const now = nowIso();
   if (input.id) {
@@ -178,7 +181,7 @@ export async function saveNote(db: SQLiteDatabase, input: SaveNoteInput): Promis
       now,
     );
   }
-  return id;
+  return { id, updatedAt: now };
 }
 
 export async function trashNote(db: SQLiteDatabase, id: string): Promise<void> {

@@ -21,35 +21,53 @@ export function useLibrary() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [counts, setCounts] = useState<LibraryCounts>(emptyCounts);
   const searchTerm = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
-  const latestRequest = useRef(0);
+  const latestNotesRequest = useRef(0);
+  const latestMetaRequest = useRef(0);
 
-  const load = useCallback(async () => {
-    const request = ++latestRequest.current;
+  // Folders and counts don't depend on the selection or search term.
+  const loadMeta = useCallback(async () => {
+    const request = ++latestMetaRequest.current;
     await waitForPendingSaves();
-    const [nextFolders, nextNotes, nextCounts] = await Promise.all([
-      listFolders(db),
-      listNotes(db, selection, searchTerm),
-      libraryCounts(db),
-    ]);
-    if (request !== latestRequest.current) {
+    const [nextFolders, nextCounts] = await Promise.all([listFolders(db), libraryCounts(db)]);
+    if (request !== latestMetaRequest.current) {
       return;
     }
     setFolders(nextFolders);
-    setNotes(nextNotes);
     setCounts(nextCounts);
-    if (
-      selection.type === 'folder' &&
-      !nextFolders.some((folder) => folder.id === selection.folderId)
-    ) {
-      setSelection({ type: 'all' });
+    setSelection((current) =>
+      current.type === 'folder' &&
+      !nextFolders.some((folder) => folder.id === current.folderId)
+        ? { type: 'all' }
+        : current,
+    );
+  }, [db]);
+
+  const loadNotes = useCallback(async () => {
+    const request = ++latestNotesRequest.current;
+    await waitForPendingSaves();
+    const nextNotes = await listNotes(db, selection, searchTerm);
+    if (request !== latestNotesRequest.current) {
+      return;
     }
+    setNotes(nextNotes);
   }, [db, searchTerm, selection]);
+
+  const reload = useCallback(() => Promise.all([loadMeta(), loadNotes()]).then(() => undefined), [
+    loadMeta,
+    loadNotes,
+  ]);
 
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      void loadMeta();
+    }, [loadMeta]),
   );
 
-  return { selection, setSelection, query, setQuery, notes, folders, counts, reload: load };
+  useFocusEffect(
+    useCallback(() => {
+      void loadNotes();
+    }, [loadNotes]),
+  );
+
+  return { selection, setSelection, query, setQuery, notes, folders, counts, reload };
 }

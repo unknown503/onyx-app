@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   BackHandler,
   KeyboardAvoidingView,
   Platform,
@@ -84,7 +85,7 @@ export default function NoteScreen() {
       setStatus('Saving');
     }
     try {
-      const id = await saveNote(db, {
+      const { id, updatedAt: savedAt } = await saveNote(db, {
         id: noteIdRef.current,
         title: draft.title,
         body: draft.body,
@@ -99,6 +100,7 @@ export default function NoteScreen() {
       }
       if (mountedRef.current) {
         setStatus('Saved');
+        setUpdatedAt(savedAt);
       }
     } catch (error) {
       if (mountedRef.current) {
@@ -179,8 +181,18 @@ export default function NoteScreen() {
         leave();
         return true;
       });
+      const appStateSubscription = AppState.addEventListener('change', (state) => {
+        if (state === 'active') {
+          return;
+        }
+        if (timer.current) {
+          clearTimeout(timer.current);
+        }
+        void runSerializedSave(() => flushSave()).catch(() => undefined);
+      });
       return () => {
         subscription.remove();
+        appStateSubscription.remove();
         if (timer.current) {
           clearTimeout(timer.current);
         }
