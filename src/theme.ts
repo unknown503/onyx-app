@@ -5,21 +5,22 @@ export const colors = {
   surfaceAlt: '#292930',
   line: '#34343D',
   text: '#E6E6EB',
-  textDim: '#A0A0AC',
-  textFaint: '#6C6C78',
+  textDim: '#B4B4BF',
+  textFaint: '#9494A0',
   accent: '#8B7AE8',
   accentSoft: '#B4A9F2',
-  amber: '#C99E4C',
-  danger: '#D46373',
+  onFilled: '#141417',
+  amber: '#D4A24E',
+  danger: '#E5707A',
   overlay: 'rgba(10, 10, 12, 0.72)',
 };
 
 export const folderPalette = [
-  '#8B7AE8',
+  colors.accent,
   '#5E8FD6',
   '#4F9D85',
-  '#C99E4C',
-  '#C46F84',
+  colors.amber,
+  '#CF6FB0',
   '#8A8D98',
 ];
 

@@ -6,8 +6,9 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState/EmptyState';
-import { deleteNoteForever, listTrash, restoreNote } from '../db/notes';
-import { displayTitle, formatWhen, previewText } from '../format';
+import { TRASH_RETENTION_DAYS } from '../constants';
+import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '../db/notes';
+import { displayTitle, formatWhenLong, previewText } from '../format';
 import { styles } from '../styles/trash.styles';
 import { spacing } from '../theme';
 import type { NoteListItem } from '../types';
@@ -19,6 +20,10 @@ export default function TrashScreen() {
   const [pendingDelete, setPendingDelete] = useState<NoteListItem | null>(null);
 
   const load = useCallback(async () => {
+    try {
+      await purgeExpiredTrash(db);
+    } catch {
+    }
     setNotes(await listTrash(db));
   }, [db]);
 
@@ -58,9 +63,7 @@ export default function TrashScreen() {
             <Text style={styles.preview} numberOfLines={2}>
               {previewText(item.body)}
             </Text>
-            <Text style={styles.when}>
-              Removed {item.deletedAt ? formatWhen(item.deletedAt) : ''}
-            </Text>
+            <Text style={styles.when}>{item.deletedAt ? `Deleted ${formatWhenLong(item.deletedAt)}` : ''}</Text>
             <View style={styles.actions}>
               <Pressable
                 style={styles.restore}
@@ -79,7 +82,7 @@ export default function TrashScreen() {
         ListEmptyComponent={
           <EmptyState
             title="Trash is empty"
-            body="Notes you remove will wait here until you restore or delete them."
+            body={`Notes you remove wait here for ${TRASH_RETENTION_DAYS} days, then are deleted for good.`}
           />
         }
       />

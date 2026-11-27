@@ -93,7 +93,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   fabLabel: {
-    color: '#141417',
+    color: colors.onFilled,
     fontSize: 15,
     fontWeight: '700',
   },

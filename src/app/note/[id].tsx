@@ -40,6 +40,7 @@ export default function NoteScreen() {
   const [status, setStatus] = useState<NoteSaveStatus>('');
   const [trashConfirmOpen, setTrashConfirmOpen] = useState(false);
   const [updatedAt, setUpdatedAt] = useState('');
+  const [saveErrorOpen, setSaveErrorOpen] = useState(false);
 
   const mountedRef = useRef(true);
   const leavingRef = useRef(false);
@@ -52,6 +53,7 @@ export default function NoteScreen() {
     dirty: false,
   });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const enqueueSaveRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -81,17 +83,28 @@ export default function NoteScreen() {
     if (mountedRef.current) {
       setStatus('Saving');
     }
-    const id = await saveNote(db, {
-      id: noteIdRef.current,
-      title: draft.title,
-      body: draft.body,
-      folderId: draft.folderId,
-      pinned: draft.pinned,
-    });
-    noteIdRef.current = id;
-    draftRef.current = { ...draft, dirty: false };
-    if (mountedRef.current) {
-      setStatus('Saved');
+    try {
+      const id = await saveNote(db, {
+        id: noteIdRef.current,
+        title: draft.title,
+        body: draft.body,
+        folderId: draft.folderId,
+        pinned: draft.pinned,
+      });
+      noteIdRef.current = id;
+      if (draftRef.current === draft) {
+        draftRef.current = { ...draft, dirty: false };
+      } else {
+        enqueueSaveRef.current();
+      }
+      if (mountedRef.current) {
+        setStatus('Saved');
+      }
+    } catch (error) {
+      if (mountedRef.current) {
+        setStatus('Failed');
+      }
+      throw error;
     }
   }, [db]);
 
@@ -104,6 +117,10 @@ export default function NoteScreen() {
     }, SAVE_DEBOUNCE_MS);
   }, [flushSave]);
 
+  useEffect(() => {
+    enqueueSaveRef.current = enqueueSave;
+  }, [enqueueSave]);
+
   const leave = useCallback(() => {
     if (leavingRef.current) {
       return;
@@ -112,11 +129,13 @@ export default function NoteScreen() {
     if (timer.current) {
       clearTimeout(timer.current);
     }
-    void runSerializedSave(() => flushSave())
-      .catch(() => undefined)
-      .finally(() => {
-        router.back();
-      });
+    runSerializedSave(() => flushSave()).then(
+      () => router.back(),
+      () => {
+        leavingRef.current = false;
+        setSaveErrorOpen(true);
+      },
+    );
   }, [flushSave]);
 
   useEffect(() => {
@@ -171,6 +190,9 @@ export default function NoteScreen() {
   );
 
   function update(partial: Partial<NoteDraft>) {
+    if (!ready) {
+      return;
+    }
     const next = { ...draftRef.current, ...partial, dirty: true };
     remember(next, true);
     enqueueSave();
@@ -183,16 +205,29 @@ export default function NoteScreen() {
       if (timer.current) {
         clearTimeout(timer.current);
       }
-      await runSerializedSave(async () => {
-        await flushSave();
-        const id = noteIdRef.current;
-        if (id) {
-          await trashNote(db, id);
-        }
-      });
+      try {
+        await runSerializedSave(async () => {
+          await flushSave();
+          const id = noteIdRef.current;
+          if (id) {
+            await trashNote(db, id);
+          }
+        });
+      } catch {
+        leavingRef.current = false;
+        setSaveErrorOpen(true);
+        return;
+      }
       draftRef.current = { ...draftRef.current, dirty: false };
       router.back();
     })();
+  }
+
+  function discardAndLeave() {
+    setSaveErrorOpen(false);
+    leavingRef.current = true;
+    draftRef.current = { ...draftRef.current, dirty: false };
+    router.back();
   }
 
   if (missing) {
@@ -212,7 +247,9 @@ export default function NoteScreen() {
         <Pressable onPress={leave} style={styles.toolButton}>
           <Text style={styles.backLabel}>Back</Text>
         </Pressable>
-        <Text style={styles.status}>{ready ? status : ''}</Text>
+        <Text style={[styles.status, status === 'Failed' && styles.statusFailed]}>
+          {ready ? status : ''}
+        </Text>
         <Pressable
           onPress={() => {
             const next = !pinned;
@@ -252,6 +289,7 @@ export default function NoteScreen() {
             placeholder="Title"
             placeholderTextColor={colors.textFaint}
             style={styles.title}
+            editable={ready}
           />
 
           {updatedAt ? (
@@ -300,6 +338,7 @@ export default function NoteScreen() {
             placeholder="Write the note"
             placeholderTextColor={colors.textFaint}
             style={styles.body}
+            editable={ready}
             multiline
             scrollEnabled={false}
             textAlignVertical="top"
@@ -316,6 +355,24 @@ export default function NoteScreen() {
           { label: 'Move to trash', tone: 'danger', onPress: confirmMoveToTrash },
         ]}
         onClose={() => setTrashConfirmOpen(false)}
+      />
+
+      <ConfirmDialog
+        visible={saveErrorOpen}
+        title="Couldn't save this note"
+        message="Your latest changes were not saved. Retry, or leave and lose them."
+        actions={[
+          {
+            label: 'Retry',
+            tone: 'accent',
+            onPress: () => {
+              setSaveErrorOpen(false);
+              leave();
+            },
+          },
+          { label: 'Leave without saving', tone: 'danger', onPress: discardAndLeave },
+        ]}
+        onClose={() => setSaveErrorOpen(false)}
       />
     </SafeAreaView>
   );

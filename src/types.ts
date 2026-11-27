@@ -25,7 +25,7 @@ export type NoteDraft = {
   dirty: boolean;
 };
 
-export type NoteSaveStatus = 'Saved' | 'Saving' | '';
+export type NoteSaveStatus = 'Saved' | 'Saving' | 'Failed' | '';
 
 export type FolderDialogState =
   | null

@@ -78,7 +78,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   restoreLabel: {
-    color: '#141417',
+    color: colors.onFilled,
     fontSize: 13,
     fontWeight: '700',
   },

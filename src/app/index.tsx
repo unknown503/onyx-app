@@ -1,6 +1,6 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,19 +13,15 @@ import { SideDrawer } from '../components/SideDrawer/SideDrawer';
 import {
   createFolder,
   deleteFolder,
-  libraryCounts,
-  listFolders,
-  listNotes,
+  isUniqueConstraintError,
   trashNote,
   updateFolder,
-  waitForPendingSaves,
 } from '../db/notes';
-import { selectionTitle } from '../format';
+import { displayTitle, selectionTitle } from '../format';
+import { useLibrary } from '../hooks/useLibrary';
 import { styles } from '../styles/home.styles';
 import { colors, folderPalette, spacing } from '../theme';
-import type { Folder, FolderDialogState, LibraryCounts, NoteListItem, Selection } from '../types';
-
-const emptyCounts: LibraryCounts = { all: 0, uncategorized: 0, trash: 0, byFolder: {} };
+import type { Folder, FolderDialogState, NoteListItem, Selection } from '../types';
 
 type ConfirmState = null | {
   title: string;
@@ -36,45 +32,35 @@ type ConfirmState = null | {
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
-  const [selection, setSelection] = useState<Selection>({ type: 'all' });
-  const [query, setQuery] = useState('');
-  const [notes, setNotes] = useState<NoteListItem[]>([]);
-  const [folders, setFolders] = useState<Folder[]>([]);
-  const [counts, setCounts] = useState<LibraryCounts>(emptyCounts);
+  const { selection, setSelection, query, setQuery, notes, folders, counts, reload } =
+    useLibrary();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarManaging, setSidebarManaging] = useState(false);
   const [dialog, setDialog] = useState<FolderDialogState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
-
-  const load = useCallback(async () => {
-    await waitForPendingSaves();
-    const [nextFolders, nextNotes, nextCounts] = await Promise.all([
-      listFolders(db),
-      listNotes(db, selection, query),
-      libraryCounts(db),
-    ]);
-    setFolders(nextFolders);
-    setNotes(nextNotes);
-    setCounts(nextCounts);
-    if (
-      selection.type === 'folder' &&
-      !nextFolders.some((folder) => folder.id === selection.folderId)
-    ) {
-      setSelection({ type: 'all' });
-    }
-  }, [db, query, selection]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
 
   const activeFolder =
     selection.type === 'folder'
       ? folders.find((folder) => folder.id === selection.folderId)
       : undefined;
   const heading = selectionTitle(selection, activeFolder?.name);
+
+  function showError(title: string, message: string) {
+    setConfirm({
+      title,
+      message,
+      actions: [{ label: 'OK', tone: 'accent', onPress: () => setConfirm(null) }],
+    });
+  }
+
+  async function runAction(action: () => Promise<void>) {
+    try {
+      await action();
+      await reload();
+    } catch {
+      showError('Something went wrong', 'The change could not be saved. Please try again.');
+    }
+  }
 
   function openNote(id: string) {
     router.push({ pathname: '/note/[id]', params: { id } });
@@ -104,7 +90,7 @@ export default function HomeScreen() {
   function confirmTrashNote(note: NoteListItem) {
     setConfirm({
       title: 'Move to trash?',
-      message: `"${note.title.trim() || 'Untitled'}" will be moved to Trash.`,
+      message: `"${displayTitle(note.title)}" will be moved to Trash.`,
       actions: [
         { label: 'Cancel', onPress: () => setConfirm(null) },
         {
@@ -112,7 +98,7 @@ export default function HomeScreen() {
           tone: 'danger',
           onPress: () => {
             setConfirm(null);
-            void trashNote(db, note.id).then(() => load());
+            void runAction(() => trashNote(db, note.id));
           },
         },
       ],
@@ -130,7 +116,7 @@ export default function HomeScreen() {
           tone: 'danger',
           onPress: () => {
             setConfirm(null);
-            void deleteFolder(db, folder.id).then(() => load());
+            void runAction(() => deleteFolder(db, folder.id));
           },
         },
       ],
@@ -154,8 +140,7 @@ export default function HomeScreen() {
           label: 'Delete folder',
           tone: 'danger',
           onPress: () => {
-            setConfirm(null);
-            void deleteFolder(db, folder.id).then(() => load());
+            confirmDeleteFolder(folder);
           },
         },
         { label: 'Cancel', onPress: () => setConfirm(null) },
@@ -171,13 +156,13 @@ export default function HomeScreen() {
         await createFolder(db, name, color);
       }
       setDialog(null);
-      await load();
-    } catch {
-      setConfirm({
-        title: 'Name already in use',
-        message: 'Choose a different folder name.',
-        actions: [{ label: 'OK', tone: 'accent', onPress: () => setConfirm(null) }],
-      });
+      await reload();
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        showError('Name already in use', 'Choose a different folder name.');
+      } else {
+        showError('Could not save folder', 'Something went wrong. Please try again.');
+      }
     }
   }
 
@@ -223,7 +208,13 @@ export default function HomeScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={[styles.list, { paddingBottom: 110 + insets.bottom }]}
           keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => <NoteRow note={item} onPress={() => openNote(item.id)} onLongPress={() => confirmTrashNote(item)} />}
+          renderItem={({ item }) => (
+            <NoteRow
+              note={item}
+              onPress={() => openNote(item.id)}
+              onLongPress={() => confirmTrashNote(item)}
+            />
+          )}
           ListEmptyComponent={
             <EmptyState
               title={query.trim() ? 'Nothing matches' : 'No notes here'}

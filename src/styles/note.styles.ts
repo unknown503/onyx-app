@@ -57,6 +57,9 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
   },
+  statusFailed: {
+    color: colors.danger,
+  },
   title: {
     color: colors.text,
     fontSize: 24,

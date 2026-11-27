@@ -1,11 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { MS_PER_DAY, TRASH_RETENTION_DAYS } from '../constants';
 import type { Folder, LibraryCounts, NoteListItem, Selection } from '../types';
 import { createId, likeTerm, nowIso } from './ids';
 
 let saveChain: Promise<void> = Promise.resolve();
 
-/** Serialize note writes so screen navigation and reloads never race pending saves. */
 export function runSerializedSave<T>(task: () => Promise<T>): Promise<T> {
   const result = saveChain.then(task);
   saveChain = result.then(
@@ -76,32 +76,25 @@ export async function listFolders(db: SQLiteDatabase): Promise<Folder[]> {
 }
 
 export async function libraryCounts(db: SQLiteDatabase): Promise<LibraryCounts> {
-  const totals = await db.getFirstAsync<{
-    all_count: number;
-    loose_count: number;
-    trash_count: number;
-  }>(`
-    SELECT
-      (SELECT COUNT(*) FROM notes WHERE deleted_at IS NULL) AS all_count,
-      (SELECT COUNT(*) FROM notes WHERE deleted_at IS NULL AND folder_id IS NULL) AS loose_count,
-      (SELECT COUNT(*) FROM notes WHERE deleted_at IS NOT NULL) AS trash_count
-  `);
-  const folderRows = await db.getAllAsync<{ folder_id: string; count: number }>(`
-    SELECT folder_id, COUNT(*) AS count
+  const rows = await db.getAllAsync<{ folder_id: string | null; trashed: number; count: number }>(`
+    SELECT folder_id, deleted_at IS NOT NULL AS trashed, COUNT(*) AS count
     FROM notes
-    WHERE deleted_at IS NULL AND folder_id IS NOT NULL
-    GROUP BY folder_id
+    GROUP BY folder_id, trashed
   `);
-  const byFolder: Record<string, number> = {};
-  for (const row of folderRows) {
-    byFolder[row.folder_id] = row.count;
+  const counts: LibraryCounts = { all: 0, uncategorized: 0, trash: 0, byFolder: {} };
+  for (const row of rows) {
+    if (row.trashed) {
+      counts.trash += row.count;
+      continue;
+    }
+    counts.all += row.count;
+    if (row.folder_id === null) {
+      counts.uncategorized += row.count;
+    } else {
+      counts.byFolder[row.folder_id] = row.count;
+    }
   }
-  return {
-    all: totals?.all_count ?? 0,
-    uncategorized: totals?.loose_count ?? 0,
-    trash: totals?.trash_count ?? 0,
-    byFolder,
-  };
+  return counts;
 }
 
 export async function listNotes(
@@ -109,32 +102,25 @@ export async function listNotes(
   selection: Selection,
   query: string,
 ): Promise<NoteListItem[]> {
+  const conditions = ['n.deleted_at IS NULL'];
+  const params: string[] = [];
+  if (selection.type === 'uncategorized') {
+    conditions.push('n.folder_id IS NULL');
+  } else if (selection.type === 'folder') {
+    conditions.push('n.folder_id = ?');
+    params.push(selection.folderId);
+  }
   const trimmed = query.trim();
-  const kind = selection.type === 'folder' ? 'folder' : selection.type;
-  const folderId = selection.type === 'folder' ? selection.folderId : '';
+  if (trimmed.length > 0) {
+    const term = likeTerm(trimmed);
+    conditions.push("(n.title LIKE ? ESCAPE '\\' OR n.body LIKE ? ESCAPE '\\')");
+    params.push(term, term);
+  }
   const rows = await db.getAllAsync<NoteRow>(
-    `
-      ${noteSelect}
-      WHERE n.deleted_at IS NULL
-        AND (
-          ? = 'all'
-          OR (? = 'uncategorized' AND n.folder_id IS NULL)
-          OR (? = 'folder' AND n.folder_id = ?)
-        )
-        AND (
-          ? = 0
-          OR n.title LIKE ? ESCAPE '\\'
-          OR n.body LIKE ? ESCAPE '\\'
-        )
-      ORDER BY n.pinned DESC, n.updated_at DESC
-    `,
-    kind,
-    kind,
-    kind,
-    folderId,
-    trimmed.length > 0 ? 1 : 0,
-    likeTerm(trimmed),
-    likeTerm(trimmed),
+    `${noteSelect}
+     WHERE ${conditions.join(' AND ')}
+     ORDER BY n.pinned DESC, n.updated_at DESC`,
+    params,
   );
   return rows.map(mapNote);
 }
@@ -217,6 +203,15 @@ export async function deleteNoteForever(db: SQLiteDatabase, id: string): Promise
   await db.runAsync('DELETE FROM notes WHERE id = ?', id);
 }
 
+export async function purgeExpiredTrash(db: SQLiteDatabase): Promise<void> {
+  const cutoff = new Date(Date.now() - TRASH_RETENTION_DAYS * MS_PER_DAY).toISOString();
+  await db.runAsync('DELETE FROM notes WHERE deleted_at IS NOT NULL AND deleted_at < ?', cutoff);
+}
+
+export function isUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Error && /UNIQUE constraint failed/i.test(error.message);
+}
+
 export async function createFolder(
   db: SQLiteDatabase,
   name: string,
@@ -243,7 +238,10 @@ export async function updateFolder(
 export async function deleteFolder(db: SQLiteDatabase, id: string): Promise<void> {
   await db.withExclusiveTransactionAsync(async (txn) => {
     await txn.runAsync(
-      'UPDATE notes SET folder_id = NULL, updated_at = ? WHERE folder_id = ?',
+      `UPDATE notes
+       SET folder_id = NULL,
+           updated_at = CASE WHEN deleted_at IS NULL THEN ? ELSE updated_at END
+       WHERE folder_id = ?`,
       nowIso(),
       id,
     );

@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
   },
   labelAccent: {
-    color: '#141417',
+    color: colors.onFilled,
     fontWeight: '700',
   },
   labelDanger: {

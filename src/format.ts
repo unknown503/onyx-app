@@ -1,3 +1,5 @@
+import type { Selection } from './types';
+
 export function displayTitle(title: string): string {
   const trimmed = title.trim();
   return trimmed.length > 0 ? trimmed : 'Untitled';
@@ -31,10 +33,7 @@ export function formatWhenLong(iso: string): string {
   return `${datePart} · ${timePart}`;
 }
 
-export function selectionTitle(
-  selection: { type: 'all' } | { type: 'uncategorized' } | { type: 'folder'; folderId: string },
-  folderName?: string,
-): string {
+export function selectionTitle(selection: Selection, folderName?: string): string {
   if (selection.type === 'all') {
     return 'All notes';
   }
