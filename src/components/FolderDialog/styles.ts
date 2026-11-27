@@ -21,6 +21,7 @@ export const styles = StyleSheet.create({
   },
   colors: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     marginTop: spacing.md,
   },

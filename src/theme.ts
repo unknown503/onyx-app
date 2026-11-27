@@ -18,9 +18,19 @@ export const colors = {
 export const folderPalette = [
   colors.accent,
   '#5E8FD6',
+  '#4FA8C7',
   '#4F9D85',
+  '#7DB35A',
+  '#B5B84A',
   colors.amber,
+  '#D98A4E',
   '#CF6FB0',
+  '#B26BD1',
+  '#A07A5C',
+  '#6C74D9',
+  '#D9778A',
+  '#5CC4A0',
+  '#C9A227',
   '#8A8D98',
 ];
 
