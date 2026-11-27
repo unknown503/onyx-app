@@ -51,8 +51,16 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  status: {
+  titleSlot: {
     flex: 1,
+    justifyContent: 'center',
+  },
+  compactTitle: {
+    color: colors.text,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  status: {
     color: colors.textFaint,
     fontSize: 12,
     textAlign: 'center',

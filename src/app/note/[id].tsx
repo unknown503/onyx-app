@@ -2,6 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   AppState,
   BackHandler,
   KeyboardAvoidingView,
@@ -23,6 +24,8 @@ import { colors, spacing } from '../../theme';
 import type { Folder, NoteDraft, NoteSaveStatus } from '../../types';
 
 const SAVE_DEBOUNCE_MS = 280;
+const TITLE_FADE_START = 20;
+const TITLE_FADE_END = 60;
 
 export default function NoteScreen() {
   const db = useSQLiteContext();
@@ -42,6 +45,19 @@ export default function NoteScreen() {
   const [trashConfirmOpen, setTrashConfirmOpen] = useState(false);
   const [updatedAt, setUpdatedAt] = useState('');
   const [saveErrorOpen, setSaveErrorOpen] = useState(false);
+
+  // Compact title fades into the toolbar as the inline title scrolls out of view.
+  const [scrollY] = useState(() => new Animated.Value(0));
+  const titleOpacity = scrollY.interpolate({
+    inputRange: [TITLE_FADE_START, TITLE_FADE_END],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+  const titleShift = scrollY.interpolate({
+    inputRange: [TITLE_FADE_START, TITLE_FADE_END],
+    outputRange: [8, 0],
+    extrapolate: 'clamp',
+  });
 
   const mountedRef = useRef(true);
   const leavingRef = useRef(false);
@@ -277,6 +293,19 @@ export default function NoteScreen() {
         <Pressable onPress={leave} style={styles.toolButton}>
           <Text style={styles.backLabel}>Back</Text>
         </Pressable>
+        <View style={styles.titleSlot}>
+          {title.trim() ? (
+            <Animated.Text
+              numberOfLines={1}
+              style={[
+                styles.compactTitle,
+                { opacity: titleOpacity, transform: [{ translateY: titleShift }] },
+              ]}
+            >
+              {title.trim()}
+            </Animated.Text>
+          ) : null}
+        </View>
         <Text style={[styles.status, status === 'Failed' && styles.statusFailed]}>
           {ready ? status : ''}
         </Text>
@@ -301,7 +330,7 @@ export default function NoteScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView
+        <Animated.ScrollView
           style={styles.flex}
           contentContainerStyle={[
             styles.scrollContent,
@@ -309,6 +338,10 @@ export default function NoteScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+            useNativeDriver: true,
+          })}
+          scrollEventThrottle={16}
         >
           <TextInput
             value={title}
@@ -373,7 +406,7 @@ export default function NoteScreen() {
             scrollEnabled={false}
             textAlignVertical="top"
           />
-        </ScrollView>
+        </Animated.ScrollView>
       </KeyboardAvoidingView>
 
       <ConfirmDialog
