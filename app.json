@@ -27,12 +27,16 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite"
-    ],
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#141417"
-    }
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 288,
+          "resizeMode": "contain",
+          "backgroundColor": "#222329"
+        }
+      ]
+    ]
   }
 }
