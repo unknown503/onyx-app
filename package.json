@@ -30,7 +30,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "build:android:release": "cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew assembleRelease"
+    "build:android:release": "cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew assembleRelease && xdg-open ../android/app/build/outputs/apk/release"
   },
   "private": true,
   "overrides": {
