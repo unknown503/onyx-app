@@ -310,6 +310,7 @@ function TextBlock({
       onChangeMarkdown={onChange}
       onFocus={onFocus}
       markdownShortcuts
+      scrollEnabled={false}
       markdownStyle={editorStyle}
       placeholder={showPlaceholder ? 'Write the note' : undefined}
       placeholderTextColor={colors.textFaint}
