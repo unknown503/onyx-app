@@ -1,8 +1,9 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { Keyboard, Text, TextInput, View } from 'react-native';
 
 import { colors, folderPalette } from '../../theme';
+import { Touchable } from '../Touchable/Touchable';
 import { DialogModal } from '../DialogModal/DialogModal';
 import { styles } from './styles';
 
@@ -75,7 +76,7 @@ function FolderDialogBody({
         {folderPalette.map((swatch) => {
           const selected = swatch === color;
           return (
-            <Pressable
+            <Touchable
               key={swatch}
               onPress={() => setColor(swatch)}
               style={[styles.swatch, { backgroundColor: swatch }, selected && styles.swatchSelected]}
@@ -84,10 +85,10 @@ function FolderDialogBody({
         })}
       </View>
       <View style={styles.actions}>
-        <Pressable onPress={() => { Keyboard.dismiss(); onClose(); }} style={styles.secondary}>
+        <Touchable onPress={() => { Keyboard.dismiss(); onClose(); }} style={styles.secondary}>
           <Text style={styles.secondaryLabel}>Cancel</Text>
-        </Pressable>
-        <Pressable
+        </Touchable>
+        <Touchable
           onPress={() => {
             if (name.trim().length === 0) {
               return;
@@ -97,7 +98,7 @@ function FolderDialogBody({
           style={styles.primary}
         >
           <Text style={styles.primaryLabel}>Save</Text>
-        </Pressable>
+        </Touchable>
       </View>
     </View>
   );

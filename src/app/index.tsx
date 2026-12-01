@@ -220,7 +220,10 @@ export default function HomeScreen() {
           style={[styles.fab, { bottom: spacing.lg + insets.bottom }]}
           onPress={createNote}
         >
-          <Text style={styles.fabLabel}>New note</Text>
+          <View style={styles.fabPlus}>
+            <View style={styles.fabPlusHorizontal} />
+            <View style={styles.fabPlusVertical} />
+          </View>
         </Touchable>
       </SafeAreaView>
 

@@ -69,9 +69,6 @@ export const styles = StyleSheet.create({
   rowActive: {
     backgroundColor: colors.surfaceAlt,
   },
-  pressed: {
-    opacity: 0.78,
-  },
   dot: {
     width: 8,
     height: 8,

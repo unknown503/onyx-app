@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { colors, spacing } from '../theme';
 
@@ -88,14 +88,42 @@ export const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: spacing.md,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: colors.accent,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: colors.overlay,
+        shadowOpacity: 0.4,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 4 },
+      },
+      android: {
+        elevation: 6,
+      },
+    }),
   },
-  fabLabel: {
-    color: colors.onFilled,
-    fontSize: 15,
-    fontWeight: '700',
+  fabPlus: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fabPlusHorizontal: {
+    position: 'absolute',
+    width: 24,
+    height: 2.5,
+    borderRadius: 1.25,
+    backgroundColor: colors.onFilled,
+  },
+  fabPlusVertical: {
+    position: 'absolute',
+    width: 2.5,
+    height: 24,
+    borderRadius: 1.25,
+    backgroundColor: colors.onFilled,
   },
 });

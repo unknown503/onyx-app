@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Touchable } from '../Touchable/Touchable';
@@ -95,12 +95,12 @@ export function Sidebar({
                 <Text style={styles.manageLabel} numberOfLines={1}>
                   {folder.name}
                 </Text>
-                <Pressable style={({ pressed }) => [styles.manageAction, pressed && styles.pressed]} onPress={() => onEditFolder(folder)}>
+                <Touchable style={styles.manageAction} onPress={() => onEditFolder(folder)}>
                   <Text style={styles.manageActionText}>Edit</Text>
-                </Pressable>
-                <Pressable style={({ pressed }) => [styles.manageAction, pressed && styles.pressed]} onPress={() => onDeleteFolder(folder)}>
+                </Touchable>
+                <Touchable style={styles.manageAction} onPress={() => onDeleteFolder(folder)}>
                   <Text style={styles.manageDeleteText}>Delete</Text>
-                </Pressable>
+                </Touchable>
               </View>
             ) : (
               <NavRow
@@ -118,40 +118,40 @@ export function Sidebar({
       </ScrollView>
 
       <View style={styles.folderControls}>
-        <Pressable style={styles.create} onPress={onCreateFolder}>
+        <Touchable style={styles.create} onPress={onCreateFolder}>
           <Text style={styles.createLabel}>New folder</Text>
-        </Pressable>
+        </Touchable>
         {folders.length > 0 ? (
-          <Pressable
+          <Touchable
             style={[styles.manageToggle, isManaging && styles.manageToggleActive]}
             onPress={onToggleManaging}
           >
             <Text style={[styles.manageToggleLabel, isManaging && styles.manageToggleLabelActive]}>
               {isManaging ? 'Done' : 'Manage'}
             </Text>
-          </Pressable>
+          </Touchable>
         ) : null}
       </View>
-      <Pressable style={styles.trash} onPress={onOpenTrash}>
+      <Touchable style={styles.trash} onPress={onOpenTrash}>
         <Text style={styles.trashLabel}>Trash</Text>
         <Text style={styles.trashCount}>{counts.trash}</Text>
-      </Pressable>
+      </Touchable>
     </View>
   );
 }
 
 function NavRow({ label, count, color, active, onPress, onLongPress }: NavRowProps) {
   return (
-    <Pressable
+    <Touchable
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [styles.row, active && styles.rowActive, pressed && styles.pressed]}
+      style={[styles.row, active && styles.rowActive]}
     >
       <View style={[styles.dot, { backgroundColor: color }]} />
       <Text style={[styles.rowLabel, active && styles.rowLabelActive]} numberOfLines={1}>
         {label}
       </Text>
       <Text style={styles.count}>{count}</Text>
-    </Pressable>
+    </Touchable>
   );
 }

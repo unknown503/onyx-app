@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { DialogModal } from '../DialogModal/DialogModal';
@@ -17,21 +18,25 @@ export type ConfirmDialogProps = {
   onClose: () => void;
 };
 
-export function ConfirmDialog({
-  visible,
-  title,
-  message,
-  actions,
-  onClose,
-}: ConfirmDialogProps) {
-  const stacked = actions.length > 2;
+export function ConfirmDialog({ visible, title, message, actions, onClose }: ConfirmDialogProps) {
+  const [shown, setShown] = useState({ title, message, actions });
+  const key = [title, message, ...actions.map((action) => action.label)].join('\u0000');
+  const [shownKey, setShownKey] = useState(key);
+
+  if (visible && key !== shownKey) {
+    setShownKey(key);
+    setShown({ title, message, actions });
+  }
+
+  const content = visible ? { title, message, actions } : shown;
+  const stacked = content.actions.length > 2;
 
   return (
     <DialogModal visible={visible} onClose={onClose}>
-      <Text style={styles.title}>{title}</Text>
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+      <Text style={styles.title}>{content.title}</Text>
+      {content.message ? <Text style={styles.message}>{content.message}</Text> : null}
       <View style={stacked ? styles.actionsStack : styles.actionsRow}>
-        {actions.map((action) => {
+        {content.actions.map((action) => {
           const tone = action.tone ?? 'default';
           return (
             <Pressable

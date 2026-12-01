@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { Animated, Easing, Modal, Pressable } from 'react-native';
+import { Animated, BackHandler, Dimensions, Easing, Keyboard, Pressable, View } from 'react-native';
 
+import { spacing } from '../../theme';
 import { styles } from './styles';
 
 export type DialogModalProps = {
@@ -9,16 +10,44 @@ export type DialogModalProps = {
   children: ReactNode;
 };
 
-const OPEN_MS = 200;
-const CLOSE_MS = 150;
+const OPEN_MS = 160;
+const CLOSE_MS = 120;
 
 export function DialogModal({ visible, onClose, children }: DialogModalProps) {
   const [rendered, setRendered] = useState(visible);
   const [progress] = useState(() => new Animated.Value(visible ? 1 : 0));
+  const [keyboardOverlap, setKeyboardOverlap] = useState(0);
 
   if (visible && !rendered) {
     setRendered(true);
   }
+
+  useEffect(() => {
+    if (!rendered) {
+      return;
+    }
+    const show = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardOverlap(
+        Math.max(0, Dimensions.get('screen').height - event.endCoordinates.screenY),
+      ),
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOverlap(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [rendered]);
+
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [visible, onClose]);
 
   useEffect(() => {
     if (visible) {
@@ -53,34 +82,14 @@ export function DialogModal({ visible, onClose, children }: DialogModalProps) {
     return null;
   }
 
-  const scale = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.95, 1],
-  });
-  const translateY = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [8, 0],
-  });
-
   return (
-    <Modal
-      visible={rendered}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={onClose}
-    >
-      <Animated.View style={[styles.backdrop, { opacity: progress }]}>
+    <View style={styles.overlay} pointerEvents="box-none">
+      <Animated.View
+        style={[styles.backdrop, { opacity: progress, paddingBottom: spacing.lg + keyboardOverlap }]}
+      >
         <Pressable style={styles.scrimTap} onPress={onClose} />
-        <Animated.View
-          style={[
-            styles.card,
-            { opacity: progress, transform: [{ scale }, { translateY }] },
-          ]}
-        >
-          {children}
-        </Animated.View>
+        <Animated.View style={[styles.card, { opacity: progress }]}>{children}</Animated.View>
       </Animated.View>
-    </Modal>
+    </View>
   );
 }
