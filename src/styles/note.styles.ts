@@ -90,30 +90,6 @@ export const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  whenLong: {
-    color: colors.textFaint,
-    fontSize: 12,
-    marginBottom: spacing.xs,
-  },
-  folderSection: {
-    marginTop: spacing.xs,
-    marginBottom: spacing.sm,
-    gap: spacing.xs,
-  },
-  label: {
-    color: colors.textFaint,
-    fontSize: 11,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-  },
-  chipsScroll: {
-    flexGrow: 0,
-  },
-  chips: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
   formatBar: {
     marginHorizontal: -spacing.md,
     borderTopWidth: 1,

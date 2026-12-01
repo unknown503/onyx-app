@@ -12,7 +12,6 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -20,7 +19,6 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from '../../components/ActionsSheet/ActionsSheet';
-import { Chip } from '../../components/Chip/Chip';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { Touchable } from '../../components/Touchable/Touchable';
 import { getNote, listFolders, runSerializedSave, saveNote } from '../../db/notes';
@@ -418,43 +416,6 @@ export default function NoteScreen() {
             editable={ready}
           />
 
-          {updatedAt ? (
-            <Text style={styles.whenLong}>{formatWhenLong(updatedAt)}</Text>
-          ) : null}
-
-          <View style={styles.folderSection}>
-            <Text style={styles.label}>Folder</Text>
-            <ScrollView
-              horizontal
-              style={styles.chipsScroll}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chips}
-              keyboardShouldPersistTaps="handled"
-            >
-              <Chip
-                label="None"
-                color={colors.textFaint}
-                active={folderId === null}
-                onPress={() => {
-                  setFolderId(null);
-                  update({ folderId: null });
-                }}
-              />
-              {folders.map((folder) => (
-                <Chip
-                  key={folder.id}
-                  label={folder.name}
-                  color={folder.color}
-                  active={folderId === folder.id}
-                  onPress={() => {
-                    setFolderId(folder.id);
-                    update({ folderId: folder.id });
-                  }}
-                />
-              ))}
-            </ScrollView>
-          </View>
-
           {ready ? (
             <EnrichedMarkdownTextInput
               ref={inputRef}
@@ -502,6 +463,13 @@ export default function NoteScreen() {
         visible={sheetOpen}
         title={displayTitle(title)}
         pinned={pinned}
+        subtitle={updatedAt ? `Edited ${formatWhenLong(updatedAt)}` : undefined}
+        folders={folders}
+        folderId={folderId}
+        onSelectFolder={(next) => {
+          setFolderId(next);
+          update({ folderId: next });
+        }}
         onClose={() => setSheetOpen(false)}
         onShare={() => void shareNote(draftRef.current.title, draftRef.current.body)}
         onTogglePin={togglePinned}

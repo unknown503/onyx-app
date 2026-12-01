@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { Folder } from '../../types';
 import { haptics } from '../../haptics';
 import { colors, spacing } from '../../theme';
 import { Touchable } from '../Touchable/Touchable';
@@ -23,6 +24,10 @@ export type ActionsSheetProps = {
   onShare: () => void;
   onTogglePin: () => void;
   onTrash: () => void;
+  subtitle?: string;
+  folders?: Folder[];
+  folderId?: string | null;
+  onSelectFolder?: (folderId: string | null) => void;
 };
 
 const OPEN_MS = 220;
@@ -39,7 +44,12 @@ function SheetContent({
   onShare,
   onTogglePin,
   onTrash,
+  subtitle,
+  folders,
+  folderId,
+  onSelectFolder,
 }: ActionsSheetProps & { onHidden: () => void }) {
+  const [choosingFolder, setChoosingFolder] = useState(false);
   const insets = useSafeAreaInsets();
   const [progress] = useState(() => new Animated.Value(0));
   const [drag] = useState(() => new Animated.Value(0));
@@ -122,16 +132,57 @@ function SheetContent({
           <Text style={styles.title} numberOfLines={1}>
             {title}
           </Text>
+          {subtitle ? (
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
-        <Touchable style={styles.option} onPress={() => choose(onShare)}>
-          <Text style={styles.label}>Share</Text>
-        </Touchable>
-        <Touchable style={styles.option} onPress={() => choose(onTogglePin)}>
-          <Text style={styles.label}>{pinned ? 'Unpin' : 'Pin'}</Text>
-        </Touchable>
-        <Touchable style={styles.option} onPress={() => choose(onTrash)}>
-          <Text style={[styles.label, styles.danger]}>Move to trash</Text>
-        </Touchable>
+        {choosingFolder && folders && onSelectFolder ? (
+          <>
+            <Touchable style={styles.option} onPress={() => setChoosingFolder(false)}>
+              <Text style={styles.sub}>Back</Text>
+            </Touchable>
+            <Touchable style={styles.option} onPress={() => choose(() => onSelectFolder(null))}>
+              <Text style={styles.label}>{folderId === null ? '✓ ' : ''}No folder</Text>
+            </Touchable>
+            {folders.map((folder) => (
+              <Touchable
+                key={folder.id}
+                style={styles.option}
+                onPress={() => choose(() => onSelectFolder(folder.id))}
+              >
+                <Text style={[styles.label, { color: folder.color }]}>
+                  {folderId === folder.id ? '✓ ' : ''}
+                  {folder.name}
+                </Text>
+              </Touchable>
+            ))}
+          </>
+        ) : (
+          <>
+            <Touchable style={styles.option} onPress={() => choose(onShare)}>
+              <Text style={styles.label}>Share</Text>
+            </Touchable>
+            <Touchable style={styles.option} onPress={() => choose(onTogglePin)}>
+              <Text style={styles.label}>{pinned ? 'Unpin' : 'Pin'}</Text>
+            </Touchable>
+            {folders && onSelectFolder ? (
+              <Touchable style={styles.option} onPress={() => setChoosingFolder(true)}>
+                <Text style={styles.label}>
+                  Folder
+                  <Text style={styles.sub}>
+                    {'  '}
+                    {folders.find((folder) => folder.id === folderId)?.name ?? 'None'}
+                  </Text>
+                </Text>
+              </Touchable>
+            ) : null}
+            <Touchable style={styles.option} onPress={() => choose(onTrash)}>
+              <Text style={[styles.label, styles.danger]}>Move to trash</Text>
+            </Touchable>
+          </>
+        )}
       </Animated.View>
     </>
   );
@@ -200,6 +251,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.sm,
   },
+  subtitle: {
+    color: colors.textFaint,
+    fontSize: 12,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  sub: { color: colors.textFaint, fontSize: 14 },
   option: { paddingHorizontal: spacing.lg, paddingVertical: 15 },
   label: { color: colors.text, fontSize: 16 },
   danger: { color: colors.danger },
