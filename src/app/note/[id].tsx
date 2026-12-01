@@ -1,7 +1,4 @@
-import {
-  EnrichedMarkdownTextInput,
-  type EnrichedMarkdownTextInputInstance,
-} from 'react-native-enriched-markdown';
+import { type EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
@@ -20,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ActionsSheet } from '../../components/ActionsSheet/ActionsSheet';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
+import { NoteBody, type NoteBodyHandle } from '../../components/NoteBody/NoteBody';
 import { Touchable } from '../../components/Touchable/Touchable';
 import { getNote, listFolders, runSerializedSave, saveNote } from '../../db/notes';
 import { displayTitle, formatWhenLong } from '../../format';
@@ -31,17 +29,6 @@ import { colors, spacing } from '../../theme';
 import type { Folder, NoteDraft, NoteSaveStatus } from '../../types';
 
 const SAVE_DEBOUNCE_MS = 280;
-const editorStyle = {
-  h1: { color: '#FFFFFF' },
-  h2: { color: '#FFFFFF' },
-  h3: { color: '#FFFFFF' },
-  h4: { color: '#FFFFFF' },
-  h5: { color: '#FFFFFF' },
-  h6: { color: '#FFFFFF' },
-  strong: { color: '#FFFFFF' },
-  link: { color: colors.accentSoft },
-};
-
 const formatActions: {
   label: string;
   run: (input: EnrichedMarkdownTextInputInstance) => void;
@@ -102,7 +89,7 @@ export default function NoteScreen() {
     pinned: false,
     dirty: false,
   });
-  const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
+  const bodyRef = useRef<NoteBodyHandle>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enqueueSaveRef = useRef<() => void>(() => undefined);
 
@@ -325,14 +312,6 @@ export default function NoteScreen() {
     update({ pinned: next });
   }
 
-  function format(action: (input: EnrichedMarkdownTextInputInstance) => void) {
-    const input = inputRef.current;
-    if (input) {
-      haptics.tap();
-      action(input);
-    }
-  }
-
   function discardAndLeave() {
     setSaveErrorOpen(false);
     leavingRef.current = true;
@@ -417,20 +396,13 @@ export default function NoteScreen() {
           />
 
           {ready ? (
-            <EnrichedMarkdownTextInput
-              ref={inputRef}
-              defaultValue={body}
-              onChangeMarkdown={(value) => {
+            <NoteBody
+              ref={bodyRef}
+              initialMarkdown={body}
+              onChange={(value) => {
                 setBody(value);
                 update({ body: value });
               }}
-              markdownShortcuts
-              markdownStyle={editorStyle}
-              placeholder="Write the note"
-              placeholderTextColor={colors.textFaint}
-              cursorColor={colors.accent}
-              selectionColor={colors.accentSoft}
-              style={styles.body}
             />
           ) : null}
         </Animated.ScrollView>
@@ -446,13 +418,18 @@ export default function NoteScreen() {
                 <Touchable
                   key={item.label}
                   style={styles.formatButton}
-                  onPress={() => format(item.run)}
+                  onPress={() => bodyRef.current?.format(item.run)}
                 >
                   <Text style={styles.formatLabel} numberOfLines={1}>
                     {item.label}
                   </Text>
                 </Touchable>
               ))}
+              <Touchable style={styles.formatButton} onPress={() => bodyRef.current?.addTask()}>
+                <Text style={styles.formatLabel} numberOfLines={1}>
+                  ☐
+                </Text>
+              </Touchable>
             </View>
           </View>
         ) : null}
