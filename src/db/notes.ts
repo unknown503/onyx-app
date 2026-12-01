@@ -194,6 +194,19 @@ export async function trashNote(db: SQLiteDatabase, id: string): Promise<void> {
   );
 }
 
+export async function setNotePinned(
+  db: SQLiteDatabase,
+  id: string,
+  pinned: boolean,
+): Promise<void> {
+  await db.runAsync(
+    'UPDATE notes SET pinned = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+    pinned ? 1 : 0,
+    nowIso(),
+    id,
+  );
+}
+
 export async function restoreNote(db: SQLiteDatabase, id: string): Promise<void> {
   await db.runAsync(
     'UPDATE notes SET deleted_at = NULL, updated_at = ? WHERE id = ?',

@@ -1,23 +1,29 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
 import { ConfirmDialog, type DialogAction } from '../components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState/EmptyState';
 import { FolderDialog } from '../components/FolderDialog/FolderDialog';
 import { NoteRow } from '../components/NoteRow/NoteRow';
+import { ToastHost } from '../components/Toast/ToastHost';
+import { Touchable } from '../components/Touchable/Touchable';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { SideDrawer } from '../components/SideDrawer/SideDrawer';
 import {
   createFolder,
   deleteFolder,
   isUniqueConstraintError,
-  trashNote,
+  setNotePinned,
   updateFolder,
 } from '../db/notes';
 import { displayTitle, selectionTitle } from '../format';
+import { afterKeyboardHidden } from '../keyboard';
+import { haptics } from '../haptics';
+import { shareNote, trashWithUndo } from '../noteActions';
 import { useLibrary } from '../hooks/useLibrary';
 import { styles } from '../styles/home.styles';
 import { colors, folderPalette, spacing } from '../theme';
@@ -38,6 +44,7 @@ export default function HomeScreen() {
   const [sidebarManaging, setSidebarManaging] = useState(false);
   const [dialog, setDialog] = useState<FolderDialogState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const [sheetNote, setSheetNote] = useState<NoteListItem | null>(null);
 
   const activeFolder =
     selection.type === 'folder'
@@ -85,24 +92,6 @@ export default function HomeScreen() {
   function closeDrawer() {
     setSidebarManaging(false);
     setDrawerOpen(false);
-  }
-
-  function confirmTrashNote(note: NoteListItem) {
-    setConfirm({
-      title: 'Move to trash?',
-      message: `"${displayTitle(note.title)}" will be moved to Trash.`,
-      actions: [
-        { label: 'Cancel', onPress: () => setConfirm(null) },
-        {
-          label: 'Move to trash',
-          tone: 'danger',
-          onPress: () => {
-            setConfirm(null);
-            void runAction(() => trashNote(db, note.id));
-          },
-        },
-      ],
-    });
   }
 
   function confirmDeleteFolder(folder: Folder) {
@@ -170,12 +159,9 @@ export default function HomeScreen() {
     <View style={styles.root}>
       <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
-          <Pressable
-            style={({ pressed }) => [styles.menu, pressed && styles.pressed]}
-            onPress={() => setDrawerOpen(true)}
-          >
+          <Touchable style={styles.menu} onPress={() => setDrawerOpen(true)}>
             <Text style={styles.menuLabel}>Menu</Text>
-          </Pressable>
+          </Touchable>
           <View style={styles.headingWrap}>
             <Text style={styles.kicker}>Onyx</Text>
             <Text style={styles.heading} numberOfLines={1}>
@@ -196,9 +182,9 @@ export default function HomeScreen() {
               returnKeyType="search"
             />
             {query.length > 0 ? (
-              <Pressable style={styles.clearButton} onPress={() => setQuery('')}>
+              <Touchable style={styles.clearButton} onPress={() => setQuery('')}>
                 <Text style={styles.clearLabel}>Clear</Text>
-              </Pressable>
+              </Touchable>
             ) : null}
           </View>
         </View>
@@ -212,7 +198,10 @@ export default function HomeScreen() {
             <NoteRow
               note={item}
               onPress={() => openNote(item.id)}
-              onLongPress={() => confirmTrashNote(item)}
+              onLongPress={() => {
+                haptics.tap();
+                afterKeyboardHidden(() => setSheetNote(item));
+              }}
             />
           )}
           ListEmptyComponent={
@@ -227,17 +216,15 @@ export default function HomeScreen() {
           }
         />
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.fab,
-            { bottom: spacing.lg + insets.bottom },
-            pressed && styles.pressed,
-          ]}
+        <Touchable
+          style={[styles.fab, { bottom: spacing.lg + insets.bottom }]}
           onPress={createNote}
         >
           <Text style={styles.fabLabel}>New note</Text>
-        </Pressable>
+        </Touchable>
       </SafeAreaView>
+
+      <ToastHost />
 
       <SideDrawer open={drawerOpen} onClose={closeDrawer}>
         <Sidebar
@@ -266,6 +253,29 @@ export default function HomeScreen() {
         onClose={() => setDialog(null)}
         onSave={(name, color) => {
           void saveFolder(name, color);
+        }}
+      />
+
+      <ActionsSheet
+        visible={sheetNote !== null}
+        title={sheetNote ? displayTitle(sheetNote.title) : ''}
+        pinned={sheetNote?.pinned ?? false}
+        onClose={() => setSheetNote(null)}
+        onShare={() => {
+          if (sheetNote) {
+            void shareNote(sheetNote.title, sheetNote.body);
+          }
+        }}
+        onTogglePin={() => {
+          if (sheetNote) {
+            haptics.success();
+            void runAction(() => setNotePinned(db, sheetNote.id, !sheetNote.pinned));
+          }
+        }}
+        onTrash={() => {
+          if (sheetNote) {
+            void runAction(() => trashWithUndo(db, sheetNote.id));
+          }
         }}
       />
 

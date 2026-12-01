@@ -1,13 +1,17 @@
+import {
+  EnrichedMarkdownTextInput,
+  type EnrichedMarkdownTextInputInstance,
+} from 'react-native-enriched-markdown';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   AppState,
   BackHandler,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -15,15 +19,44 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ActionsSheet } from '../../components/ActionsSheet/ActionsSheet';
 import { Chip } from '../../components/Chip/Chip';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
-import { getNote, listFolders, runSerializedSave, saveNote, trashNote } from '../../db/notes';
-import { formatWhenLong } from '../../format';
+import { Touchable } from '../../components/Touchable/Touchable';
+import { getNote, listFolders, runSerializedSave, saveNote } from '../../db/notes';
+import { displayTitle, formatWhenLong } from '../../format';
+import { afterKeyboardHidden } from '../../keyboard';
+import { haptics } from '../../haptics';
+import { shareNote, trashWithUndo } from '../../noteActions';
 import { styles } from '../../styles/note.styles';
 import { colors, spacing } from '../../theme';
 import type { Folder, NoteDraft, NoteSaveStatus } from '../../types';
 
 const SAVE_DEBOUNCE_MS = 280;
+const editorStyle = {
+  h1: { color: '#FFFFFF' },
+  h2: { color: '#FFFFFF' },
+  h3: { color: '#FFFFFF' },
+  h4: { color: '#FFFFFF' },
+  h5: { color: '#FFFFFF' },
+  h6: { color: '#FFFFFF' },
+  strong: { color: '#FFFFFF' },
+  link: { color: colors.accentSoft },
+};
+
+const formatActions: {
+  label: string;
+  run: (input: EnrichedMarkdownTextInputInstance) => void;
+}[] = [
+  { label: 'B', run: (input) => input.toggleBold() },
+  { label: 'I', run: (input) => input.toggleItalic() },
+  { label: 'H', run: (input) => input.toggleHeading(1) },
+  { label: '•', run: (input) => input.toggleUnorderedList() },
+  { label: '1.', run: (input) => input.toggleOrderedList() },
+  { label: '→', run: (input) => input.indentList() },
+  { label: '←', run: (input) => input.outdentList() },
+];
+
 const TITLE_FADE_START = 20;
 const TITLE_FADE_END = 60;
 
@@ -42,11 +75,13 @@ export default function NoteScreen() {
   const [pinned, setPinned] = useState(false);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [status, setStatus] = useState<NoteSaveStatus>('');
-  const [trashConfirmOpen, setTrashConfirmOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [keyboardOverlap, setKeyboardOverlap] = useState(0);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const areaRef = useRef<ComponentRef<typeof View>>(null);
   const [updatedAt, setUpdatedAt] = useState('');
   const [saveErrorOpen, setSaveErrorOpen] = useState(false);
 
-  // Compact title fades into the toolbar as the inline title scrolls out of view.
   const [scrollY] = useState(() => new Animated.Value(0));
   const titleOpacity = scrollY.interpolate({
     inputRange: [TITLE_FADE_START, TITLE_FADE_END],
@@ -69,8 +104,29 @@ export default function NoteScreen() {
     pinned: false,
     dirty: false,
   });
+  const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enqueueSaveRef = useRef<() => void>(() => undefined);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardVisible(true);
+      const keyboardTop = event.endCoordinates.screenY;
+      setTimeout(() => {
+        areaRef.current?.measureInWindow((_x, y, _w, height) => {
+          setKeyboardOverlap(Math.max(0, y + height - keyboardTop));
+        });
+      }, 150);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardOverlap(0);
+      setKeyboardVisible(false);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -103,8 +159,8 @@ export default function NoteScreen() {
     try {
       const { id, updatedAt: savedAt } = await saveNote(db, {
         id: noteIdRef.current,
-        title: draft.title,
-        body: draft.body,
+        title: draft.title.trim(),
+        body: draft.body.trim(),
         folderId: draft.folderId,
         pinned: draft.pinned,
       });
@@ -241,11 +297,6 @@ export default function NoteScreen() {
       leave();
       return;
     }
-    setTrashConfirmOpen(true);
-  }
-
-  function confirmMoveToTrash() {
-    setTrashConfirmOpen(false);
     void (async () => {
       leavingRef.current = true;
       if (timer.current) {
@@ -256,7 +307,7 @@ export default function NoteScreen() {
           await flushSave();
           const id = noteIdRef.current;
           if (id) {
-            await trashNote(db, id);
+            await trashWithUndo(db, id);
           }
         });
       } catch {
@@ -267,6 +318,21 @@ export default function NoteScreen() {
       draftRef.current = { ...draftRef.current, dirty: false };
       router.back();
     })();
+  }
+
+  function togglePinned() {
+    const next = !pinned;
+    haptics.success();
+    setPinned(next);
+    update({ pinned: next });
+  }
+
+  function format(action: (input: EnrichedMarkdownTextInputInstance) => void) {
+    const input = inputRef.current;
+    if (input) {
+      haptics.tap();
+      action(input);
+    }
   }
 
   function discardAndLeave() {
@@ -280,9 +346,9 @@ export default function NoteScreen() {
     return (
       <SafeAreaView style={styles.screen}>
         <Text style={styles.missing}>This note is no longer available.</Text>
-        <Pressable onPress={() => router.back()} style={[styles.toolButton, styles.missingBack]}>
+        <Touchable onPress={() => router.back()} style={[styles.toolButton, styles.missingBack]}>
           <Text style={styles.backLabel}>Back</Text>
-        </Pressable>
+        </Touchable>
       </SafeAreaView>
     );
   }
@@ -290,9 +356,9 @@ export default function NoteScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.toolbar}>
-        <Pressable onPress={leave} style={styles.toolButton}>
+        <Touchable onPress={leave} style={styles.toolButton}>
           <Text style={styles.backLabel}>Back</Text>
-        </Pressable>
+        </Touchable>
         <View style={styles.titleSlot}>
           {title.trim() ? (
             <Animated.Text
@@ -309,32 +375,29 @@ export default function NoteScreen() {
         <Text style={[styles.status, status === 'Failed' && styles.statusFailed]}>
           {ready ? status : ''}
         </Text>
-        <Pressable
-          onPress={() => {
-            const next = !pinned;
-            setPinned(next);
-            update({ pinned: next });
-          }}
-          style={[styles.toolButton, pinned && styles.toolActive]}
+        <Touchable
+          onPress={() => afterKeyboardHidden(() => setSheetOpen(true))}
+          style={[styles.toolButton, styles.dotsButton]}
+          accessibilityLabel="More actions"
         >
-          <Text style={[styles.toolText, pinned && styles.toolTextActive]}>
-            {pinned ? 'Pinned' : 'Pin'}
-          </Text>
-        </Pressable>
-        <Pressable onPress={onTrashPress} style={styles.toolButton}>
-          <Text style={styles.danger}>Trash</Text>
-        </Pressable>
+          <View style={styles.dots}>
+            <View style={styles.dot} />
+            <View style={styles.dot} />
+            <View style={styles.dot} />
+          </View>
+        </Touchable>
       </View>
 
+      <View ref={areaRef} style={styles.flex} collapsable={false}>
       <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={[styles.flex, Platform.OS === 'android' && { paddingBottom: keyboardOverlap }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <Animated.ScrollView
           style={styles.flex}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: Math.max(spacing.lg, insets.bottom + spacing.md) },
+            { paddingBottom: spacing.lg },
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -392,32 +455,57 @@ export default function NoteScreen() {
             </ScrollView>
           </View>
 
-          <TextInput
-            value={body}
-            onChangeText={(value) => {
-              setBody(value);
-              update({ body: value });
-            }}
-            placeholder="Write the note"
-            placeholderTextColor={colors.textFaint}
-            style={styles.body}
-            editable={ready}
-            multiline
-            scrollEnabled={false}
-            textAlignVertical="top"
-          />
+          {ready ? (
+            <EnrichedMarkdownTextInput
+              ref={inputRef}
+              defaultValue={body}
+              onChangeMarkdown={(value) => {
+                setBody(value);
+                update({ body: value });
+              }}
+              markdownShortcuts
+              markdownStyle={editorStyle}
+              placeholder="Write the note"
+              placeholderTextColor={colors.textFaint}
+              cursorColor={colors.accent}
+              selectionColor={colors.accentSoft}
+              style={styles.body}
+            />
+          ) : null}
         </Animated.ScrollView>
+        {ready ? (
+          <View
+            style={[
+              styles.formatBar,
+              { paddingBottom: keyboardVisible ? 0 : insets.bottom },
+            ]}
+          >
+            <View style={styles.formatBarContent}>
+              {formatActions.map((item) => (
+                <Touchable
+                  key={item.label}
+                  style={styles.formatButton}
+                  onPress={() => format(item.run)}
+                >
+                  <Text style={styles.formatLabel} numberOfLines={1}>
+                    {item.label}
+                  </Text>
+                </Touchable>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
+      </View>
 
-      <ConfirmDialog
-        visible={trashConfirmOpen}
-        title="Move to trash?"
-        message="You can restore this note from Trash."
-        actions={[
-          { label: 'Cancel', onPress: () => setTrashConfirmOpen(false) },
-          { label: 'Move to trash', tone: 'danger', onPress: confirmMoveToTrash },
-        ]}
-        onClose={() => setTrashConfirmOpen(false)}
+      <ActionsSheet
+        visible={sheetOpen}
+        title={displayTitle(title)}
+        pinned={pinned}
+        onClose={() => setSheetOpen(false)}
+        onShare={() => void shareNote(draftRef.current.title, draftRef.current.body)}
+        onTogglePin={togglePinned}
+        onTrash={onTrashPress}
       />
 
       <ConfirmDialog

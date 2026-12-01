@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { displayTitle, formatWhen, previewText } from '../../format';
 import { colors } from '../../theme';
 import type { NoteListItem } from '../../types';
+import { Touchable } from '../Touchable/Touchable';
 import { styles } from './styles';
 
 export type NoteRowProps = {
@@ -15,7 +16,7 @@ export function NoteRow({ note, onPress, onLongPress }: NoteRowProps) {
   const tint = note.folderColor ?? colors.line;
 
   return (
-    <Pressable onPress={onPress} onLongPress={onLongPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+    <Touchable onPress={onPress} onLongPress={onLongPress} style={styles.card}>
       <View style={[styles.stripe, { backgroundColor: tint }]} />
       <View style={styles.body}>
         <View style={styles.titleRow}>
@@ -34,6 +35,6 @@ export function NoteRow({ note, onPress, onLongPress }: NoteRowProps) {
           <Text style={styles.when}>{formatWhen(note.updatedAt)}</Text>
         </View>
       </View>
-    </Pressable>
+    </Touchable>
   );
 }

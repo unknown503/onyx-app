@@ -1,18 +1,15 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { libraryCounts, listFolders, listNotes, waitForPendingSaves } from '../db/notes';
+import { onLibraryChanged } from '../events';
 import type { Folder, LibraryCounts, NoteListItem, Selection } from '../types';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const SEARCH_DEBOUNCE_MS = 200;
 const emptyCounts: LibraryCounts = { all: 0, uncategorized: 0, trash: 0, byFolder: {} };
 
-/**
- * Folders, notes and counts for the home screen. Search is debounced and out-of-order
- * responses are dropped, so fast typing never shows stale results.
- */
 export function useLibrary() {
   const db = useSQLiteContext();
   const [selection, setSelection] = useState<Selection>({ type: 'all' });
@@ -24,7 +21,6 @@ export function useLibrary() {
   const latestNotesRequest = useRef(0);
   const latestMetaRequest = useRef(0);
 
-  // Folders and counts don't depend on the selection or search term.
   const loadMeta = useCallback(async () => {
     const request = ++latestMetaRequest.current;
     await waitForPendingSaves();
@@ -56,6 +52,8 @@ export function useLibrary() {
     loadMeta,
     loadNotes,
   ]);
+
+  useEffect(() => onLibraryChanged(() => void reload()), [reload]);
 
   useFocusEffect(
     useCallback(() => {

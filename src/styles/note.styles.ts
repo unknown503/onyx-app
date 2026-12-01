@@ -33,6 +33,21 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
     borderColor: colors.amber,
   },
+  dotsButton: {
+    paddingHorizontal: 13,
+  },
+  dots: {
+    gap: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 18,
+  },
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.textDim,
+  },
   toolText: {
     color: colors.textDim,
     fontSize: 13,
@@ -69,7 +84,7 @@ export const styles = StyleSheet.create({
     color: colors.danger,
   },
   title: {
-    color: colors.text,
+    color: '#FFFFFF',
     fontSize: 24,
     fontWeight: '600',
     marginTop: spacing.sm,
@@ -98,6 +113,35 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
+  },
+  formatBar: {
+    marginHorizontal: -spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.bgElevated,
+  },
+  formatBarContent: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  formatButton: {
+    flex: 1,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 2,
+    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  formatLabel: {
+    color: colors.text,
+    fontSize: 13,
+    textAlign: 'center',
+    fontWeight: '600',
   },
   body: {
     flexGrow: 1,
