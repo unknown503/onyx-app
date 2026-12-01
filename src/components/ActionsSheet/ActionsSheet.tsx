@@ -30,8 +30,8 @@ export type ActionsSheetProps = {
   onSelectFolder?: (folderId: string | null) => void;
 };
 
-const OPEN_MS = 220;
-const CLOSE_MS = 160;
+const OPEN_MS = 140;
+const CLOSE_MS = 110;
 const SLIDE_DISTANCE = 320;
 const DISMISS_DRAG = 80;
 

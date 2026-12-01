@@ -10,8 +10,8 @@ export type DialogModalProps = {
   children: ReactNode;
 };
 
-const OPEN_MS = 160;
-const CLOSE_MS = 120;
+const OPEN_MS = 110;
+const CLOSE_MS = 90;
 
 export function DialogModal({ visible, onClose, children }: DialogModalProps) {
   const [rendered, setRendered] = useState(visible);

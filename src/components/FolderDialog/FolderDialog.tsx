@@ -51,7 +51,7 @@ function FolderDialogBody({
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => inputRef.current?.focus(), 250);
+    const timer = setTimeout(() => inputRef.current?.focus(), 120);
     return () => clearTimeout(timer);
   }, []);
 
