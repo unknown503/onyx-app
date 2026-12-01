@@ -8,7 +8,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState/EmptyState';
 import { TRASH_RETENTION_DAYS } from '../constants';
 import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '../db/notes';
-import { displayTitle, formatWhenLong, previewText } from '../format';
+import { displayTitle, previewText, trashCountdown } from '../format';
 import { styles } from '../styles/trash.styles';
 import { spacing } from '../theme';
 import type { NoteListItem } from '../types';
@@ -63,7 +63,7 @@ export default function TrashScreen() {
             <Text style={styles.preview} numberOfLines={2}>
               {previewText(item.body)}
             </Text>
-            <Text style={styles.when}>{item.deletedAt ? `Deleted ${formatWhenLong(item.deletedAt)}` : ''}</Text>
+            <Text style={styles.when}>{item.deletedAt ? trashCountdown(item.deletedAt, TRASH_RETENTION_DAYS) : ''}</Text>
             <View style={styles.actions}>
               <Pressable
                 style={styles.restore}

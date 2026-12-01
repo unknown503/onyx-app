@@ -38,12 +38,12 @@ type ConfirmState = null | {
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
-  const { selection, setSelection, query, setQuery, notes, folders, counts, reload } =
-    useLibrary();
+  const { selection, setSelection, query, setQuery, notes, folders, counts, reload } = useLibrary();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarManaging, setSidebarManaging] = useState(false);
   const [dialog, setDialog] = useState<FolderDialogState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [sheetNote, setSheetNote] = useState<NoteListItem | null>(null);
 
   const activeFolder =
@@ -168,31 +168,52 @@ export default function HomeScreen() {
               {heading}
             </Text>
           </View>
+          <Touchable
+            style={styles.searchToggle}
+            onPress={() => {
+              if (searchOpen) {
+                setQuery('');
+              }
+              setSearchOpen(!searchOpen);
+            }}
+            accessibilityLabel={searchOpen ? 'Close search' : 'Search notes'}
+          >
+            <View style={styles.searchIcon}>
+              <View style={styles.searchLens} />
+              <View style={styles.searchHandle} />
+            </View>
+          </Touchable>
         </View>
 
-        <View style={styles.searchWrap}>
-          <View style={styles.searchBox}>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={`Search ${heading.toLowerCase()}`}
-              placeholderTextColor={colors.textFaint}
-              style={styles.search}
-              autoCorrect={false}
-              returnKeyType="search"
-            />
-            {query.length > 0 ? (
-              <Touchable style={styles.clearButton} onPress={() => setQuery('')}>
-                <Text style={styles.clearLabel}>Clear</Text>
-              </Touchable>
-            ) : null}
+        {searchOpen ? (
+          <View style={styles.searchWrap}>
+            <View style={styles.searchBox}>
+              <TextInput
+                autoFocus
+                value={query}
+                onChangeText={setQuery}
+                placeholder={`Search ${heading.toLowerCase()}`}
+                placeholderTextColor={colors.textFaint}
+                style={styles.search}
+                autoCorrect={false}
+                returnKeyType="search"
+              />
+              {query.length > 0 ? (
+                <Touchable style={styles.clearButton} onPress={() => setQuery('')}>
+                  <Text style={styles.clearLabel}>Clear</Text>
+                </Touchable>
+              ) : null}
+            </View>
           </View>
-        </View>
+        ) : null}
 
         <FlatList
           data={notes}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={[styles.list, { paddingBottom: 110 + insets.bottom }]}
+          contentContainerStyle={[
+            styles.list,
+            { paddingTop: searchOpen ? 0 : spacing.md, paddingBottom: 110 + insets.bottom },
+          ]}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
             <NoteRow

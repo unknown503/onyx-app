@@ -7,6 +7,7 @@ import {
   AppState,
   BackHandler,
   Keyboard,
+  useWindowDimensions,
   KeyboardAvoidingView,
   Platform,
   Text,
@@ -42,6 +43,8 @@ const formatActions: {
   { label: '←', run: (input) => input.outdentList() },
 ];
 
+const SCROLL_TOP_SCREENS = 0.2;
+const SAVED_VISIBLE_MS = 2000;
 const TITLE_FADE_START = 20;
 const TITLE_FADE_END = 60;
 
@@ -60,6 +63,10 @@ export default function NoteScreen() {
   const [pinned, setPinned] = useState(false);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [status, setStatus] = useState<NoteSaveStatus>('');
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [barHeight, setBarHeight] = useState(0);
+  const scrollRef = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
+  const { height: windowHeight } = useWindowDimensions();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [keyboardOverlap, setKeyboardOverlap] = useState(0);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
@@ -92,6 +99,14 @@ export default function NoteScreen() {
   const bodyRef = useRef<NoteBodyHandle>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enqueueSaveRef = useRef<() => void>(() => undefined);
+
+  useEffect(() => {
+    if (status !== 'Saved') {
+      return;
+    }
+    const timeout = setTimeout(() => setStatus(''), SAVED_VISIBLE_MS);
+    return () => clearTimeout(timeout);
+  }, [status]);
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (event) => {
@@ -366,74 +381,82 @@ export default function NoteScreen() {
       </View>
 
       <View ref={areaRef} style={styles.flex} collapsable={false}>
-      <KeyboardAvoidingView
-        style={[styles.flex, Platform.OS === 'android' && { paddingBottom: keyboardOverlap }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <Animated.ScrollView
-          style={styles.flex}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: spacing.lg },
-          ]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-            useNativeDriver: true,
-          })}
-          scrollEventThrottle={16}
+        <KeyboardAvoidingView
+          style={[styles.flex, Platform.OS === 'android' && { paddingBottom: keyboardOverlap }]}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <TextInput
-            value={title}
-            onChangeText={(value) => {
-              setTitle(value);
-              update({ title: value });
+          <Animated.ScrollView
+            ref={scrollRef}
+            style={styles.flex}
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: spacing.lg }]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            onScroll={(event) => {
+              const offset = event.nativeEvent.contentOffset.y;
+              scrollY.setValue(offset);
+              const past = offset > windowHeight * SCROLL_TOP_SCREENS;
+              setShowScrollTop((current) => (current === past ? current : past));
             }}
-            placeholder="Title"
-            placeholderTextColor={colors.textFaint}
-            style={styles.title}
-            editable={ready}
-          />
-
-          {ready ? (
-            <NoteBody
-              ref={bodyRef}
-              initialMarkdown={body}
-              onChange={(value) => {
-                setBody(value);
-                update({ body: value });
-              }}
-            />
-          ) : null}
-        </Animated.ScrollView>
-        {ready ? (
-          <View
-            style={[
-              styles.formatBar,
-              { paddingBottom: keyboardVisible ? 0 : insets.bottom },
-            ]}
+            scrollEventThrottle={16}
           >
-            <View style={styles.formatBarContent}>
-              {formatActions.map((item) => (
-                <Touchable
-                  key={item.label}
-                  style={styles.formatButton}
-                  onPress={() => bodyRef.current?.format(item.run)}
-                >
+            <TextInput
+              value={title}
+              onChangeText={(value) => {
+                setTitle(value);
+                update({ title: value });
+              }}
+              placeholder="Title"
+              placeholderTextColor={colors.textFaint}
+              style={styles.title}
+              editable={ready}
+            />
+
+            {ready ? (
+              <NoteBody
+                ref={bodyRef}
+                initialMarkdown={body}
+                onChange={(value) => {
+                  setBody(value);
+                  update({ body: value });
+                }}
+              />
+            ) : null}
+          </Animated.ScrollView>
+          {ready ? (
+            <View
+              onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
+              style={[styles.formatBar, { paddingBottom: keyboardVisible ? 0 : insets.bottom }]}
+            >
+              <View style={styles.formatBarContent}>
+                {formatActions.map((item) => (
+                  <Touchable
+                    key={item.label}
+                    style={styles.formatButton}
+                    onPress={() => bodyRef.current?.format(item.run)}
+                  >
+                    <Text style={styles.formatLabel} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                  </Touchable>
+                ))}
+                <Touchable style={styles.formatButton} onPress={() => bodyRef.current?.addTask()}>
                   <Text style={styles.formatLabel} numberOfLines={1}>
-                    {item.label}
+                    ☐
                   </Text>
                 </Touchable>
-              ))}
-              <Touchable style={styles.formatButton} onPress={() => bodyRef.current?.addTask()}>
-                <Text style={styles.formatLabel} numberOfLines={1}>
-                  ☐
-                </Text>
-              </Touchable>
+              </View>
             </View>
-          </View>
+          ) : null}
+        </KeyboardAvoidingView>
+        {showScrollTop ? (
+          <Touchable
+            style={[styles.scrollTop, { bottom: barHeight + keyboardOverlap + spacing.md }]}
+            onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
+            accessibilityLabel="Scroll to top"
+          >
+            <Text style={styles.scrollTopLabel}>↑</Text>
+          </Touchable>
         ) : null}
-      </KeyboardAvoidingView>
       </View>
 
       <ActionsSheet

@@ -1,3 +1,4 @@
+import { MS_PER_DAY } from './constants';
 import type { Selection } from './types';
 
 export function displayTitle(title: string): string {
@@ -8,6 +9,19 @@ export function displayTitle(title: string): string {
 export function previewText(body: string): string {
   const line = body.replace(/\s+/g, ' ').trim();
   return line.length > 0 ? line : 'Empty note';
+}
+
+export function trashCountdown(deletedAt: string, retentionDays: number): string {
+  const deleted = new Date(deletedAt).getTime();
+  if (Number.isNaN(deleted)) {
+    return '';
+  }
+  const msLeft = deleted + retentionDays * MS_PER_DAY - Date.now();
+  if (msLeft <= 0) {
+    return 'Deletes soon';
+  }
+  const days = Math.ceil(msLeft / MS_PER_DAY);
+  return `Deletes in ${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
 export function formatWhen(iso: string): string {

@@ -203,6 +203,10 @@ export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
   }
 
   function changeText(blockId: string, text: string) {
+    const existing = blocksRef.current.find((block) => block.id === blockId);
+    if (existing?.type === 'text' && existing.text === text) {
+      return;
+    }
     commit(
       blocksRef.current.map((block) =>
         block.type === 'text' && block.id === blockId ? { ...block, text } : block,
@@ -297,6 +301,12 @@ function TextBlock({
   onFocus,
 }: TextBlockProps) {
   const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
+  const [initialText] = useState(block.text);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => inputRef.current?.setValue(initialText));
+    return () => cancelAnimationFrame(frame);
+  }, [initialText]);
 
   useEffect(() => {
     register(inputRef.current);

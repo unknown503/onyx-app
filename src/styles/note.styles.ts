@@ -90,6 +90,23 @@ export const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingVertical: spacing.xs,
   },
+  scrollTop: {
+    position: 'absolute',
+    right: spacing.md,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  scrollTopLabel: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: '700',
+  },
   formatBar: {
     marginHorizontal: -spacing.md,
     borderTopWidth: 1,
