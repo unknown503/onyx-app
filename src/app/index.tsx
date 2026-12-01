@@ -238,6 +238,10 @@ export default function HomeScreen() {
             setDrawerOpen(false);
             router.push('/trash');
           }}
+          onOpenSettings={() => {
+            setDrawerOpen(false);
+            router.push('/settings');
+          }}
           onCreateFolder={() => setDialog({ mode: 'create' })}
           onEditFolder={(folder) => setDialog({ mode: 'edit', folder })}
           onDeleteFolder={confirmDeleteFolder}

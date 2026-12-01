@@ -9,7 +9,6 @@ import { showToast } from './toast';
 
 export async function trashWithUndo(db: SQLiteDatabase, id: string): Promise<void> {
   await trashNote(db, id);
-  haptics.warning();
   emitLibraryChanged();
   showToast({
     message: 'Note moved to trash',

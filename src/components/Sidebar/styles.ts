@@ -10,6 +10,22 @@ export const styles = StyleSheet.create({
     borderRightColor: colors.line,
     paddingHorizontal: spacing.md,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  settings: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  settingsIcon: {
+    color: colors.textDim,
+    fontSize: 22,
+  },
   kicker: {
     color: colors.textFaint,
     fontSize: 11,

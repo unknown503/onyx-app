@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Touchable } from '../Touchable/Touchable';
 import { colors, spacing } from '../../theme';
 import type { Folder, LibraryCounts, Selection } from '../../types';
 import { styles } from './styles';
@@ -13,6 +14,7 @@ export type SidebarProps = {
   onToggleManaging: () => void;
   onSelect: (selection: Selection) => void;
   onOpenTrash: () => void;
+  onOpenSettings: () => void;
   onCreateFolder: () => void;
   onEditFolder: (folder: Folder) => void;
   onDeleteFolder: (folder: Folder) => void;
@@ -36,6 +38,7 @@ export function Sidebar({
   onToggleManaging,
   onSelect,
   onOpenTrash,
+  onOpenSettings,
   onCreateFolder,
   onEditFolder,
   onDeleteFolder,
@@ -54,8 +57,15 @@ export function Sidebar({
         },
       ]}
     >
-      <Text style={styles.kicker}>Vault</Text>
-      <Text style={styles.brand}>Notes</Text>
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.kicker}>Vault</Text>
+          <Text style={styles.brand}>Notes</Text>
+        </View>
+        <Touchable style={styles.settings} onPress={onOpenSettings} accessibilityLabel="Settings">
+          <Text style={styles.settingsIcon}>⚙</Text>
+        </Touchable>
+      </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <Text style={styles.section}>Browse</Text>
