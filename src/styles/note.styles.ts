@@ -85,7 +85,7 @@ export const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 32,
     fontWeight: '600',
     marginTop: spacing.sm,
     paddingVertical: spacing.xs,

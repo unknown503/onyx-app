@@ -36,7 +36,7 @@ const formatActions: {
 }[] = [
   { label: 'B', run: (input) => input.toggleBold() },
   { label: 'I', run: (input) => input.toggleItalic() },
-  { label: 'H', run: (input) => input.toggleHeading(1) },
+  { label: 'H', run: (input) => input.toggleHeading(2) },
   { label: '•', run: (input) => input.toggleUnorderedList() },
   { label: '1.', run: (input) => input.toggleOrderedList() },
   { label: '→', run: (input) => input.indentList() },
