@@ -51,13 +51,18 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   option: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 14,
-    gap: 2,
+    paddingVertical: 13,
+    gap: 10,
   },
   divider: {
     height: 1,
     backgroundColor: colors.line,
+  },
+  optionBodyWrap: {
+    flex: 1,
   },
   optionTitle: {
     color: colors.text,

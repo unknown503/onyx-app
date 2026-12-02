@@ -6,9 +6,25 @@ export function displayTitle(title: string): string {
   return trimmed.length > 0 ? trimmed : 'Untitled';
 }
 
+
 export function previewText(body: string): string {
-  const line = body.replace(/\s+/g, ' ').trim();
-  return line.length > 0 ? line : 'Empty note';
+  const stripped = body
+    .replace(/#{1,6}\s/g, '')
+    .replace(/\*\*/g, '')
+    .replace(/__/g, '')
+    .replace(/\*/g, '')
+    .replace(/_/g, '')
+    .replace(/~~/g, '')
+    .replace(/`{1,3}/g, '')
+    .replace(/^>\s*/gm, '')
+    .replace(/^\s*[-*+]\s*\[[ xX]\]\s*/gm, '')
+    .replace(/^\s*[-*+]\s*/gm, '')
+    .replace(/^\s*\d+\.\s*/gm, '')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return stripped.length > 0 ? stripped : 'Empty note';
 }
 
 export function trashCountdown(deletedAt: string, retentionDays: number): string {

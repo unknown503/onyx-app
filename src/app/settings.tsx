@@ -6,12 +6,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MaterialIcons } from '@expo/vector-icons';
 
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { Touchable } from '../components/Touchable/Touchable';
 import { backupFileName, createBackup, restoreBackup } from '../db/backup';
 import { emitLibraryChanged } from '../events';
 import { haptics } from '../haptics';
+import { colors } from '../theme';
 import { styles } from '../styles/settings.styles';
 
 type Message = { title: string; message: string } | null;
@@ -89,19 +91,27 @@ export default function SettingsScreen() {
       <Text style={styles.section}>Backup</Text>
       <View style={styles.card}>
         <Touchable style={styles.option} onPress={() => void exportNotes()} disabled={busy}>
-          <Text style={styles.optionTitle}>Export notes</Text>
-          <Text style={styles.optionBody}>
-            Save all notes, folders and trash to a backup file you can keep or move to another
-            device.
-          </Text>
+          <MaterialIcons name="share" size={20} color={colors.textFaint} />
+          <View style={styles.optionBodyWrap}>
+            <Text style={styles.optionTitle} numberOfLines={1}>
+              Export backup
+            </Text>
+            <Text style={styles.optionBody} numberOfLines={1}>
+              Save notes externally
+            </Text>
+          </View>
         </Touchable>
         <View style={styles.divider} />
         <Touchable style={styles.option} onPress={() => void importNotes()} disabled={busy}>
-          <Text style={styles.optionTitle}>Import notes</Text>
-          <Text style={styles.optionBody}>
-            Add notes from a backup file. Existing notes are kept unless the backup has a newer
-            version.
-          </Text>
+          <MaterialIcons name="download" size={20} color={colors.textFaint} />
+          <View style={styles.optionBodyWrap}>
+            <Text style={styles.optionTitle} numberOfLines={1}>
+              Restore backup
+            </Text>
+            <Text style={styles.optionBody} numberOfLines={1}>
+              Import an existing backup
+            </Text>
+          </View>
         </Touchable>
       </View>
 

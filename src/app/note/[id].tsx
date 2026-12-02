@@ -99,6 +99,7 @@ export default function NoteScreen() {
   const bodyRef = useRef<NoteBodyHandle>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enqueueSaveRef = useRef<() => void>(() => undefined);
+  const isDirty = !!title.trim().length || !!body.trim().length;
 
   useEffect(() => {
     if (status !== 'Saved') {
@@ -474,6 +475,8 @@ export default function NoteScreen() {
         onShare={() => void shareNote(draftRef.current.title, draftRef.current.body)}
         onTogglePin={togglePinned}
         onTrash={onTrashPress}
+        canShare={isDirty}
+        canPin={isDirty}
       />
 
       <ConfirmDialog

@@ -28,6 +28,8 @@ export type ActionsSheetProps = {
   folders?: Folder[];
   folderId?: string | null;
   onSelectFolder?: (folderId: string | null) => void;
+  canShare?: boolean;
+  canPin?: boolean;
 };
 
 const OPEN_MS = 140;
@@ -48,6 +50,8 @@ function SheetContent({
   folders,
   folderId,
   onSelectFolder,
+  canShare = true,
+  canPin = true,
 }: ActionsSheetProps & { onHidden: () => void }) {
   const [choosingFolder, setChoosingFolder] = useState(false);
   const insets = useSafeAreaInsets();
@@ -161,11 +165,21 @@ function SheetContent({
           </>
         ) : (
           <>
-            <Touchable style={styles.option} onPress={() => choose(onShare)}>
-              <Text style={styles.label}>Share</Text>
+            <Touchable
+              style={[styles.option, !canShare && styles.optionDisabled]}
+              onPress={() => choose(onShare)}
+              disabled={!canShare}
+            >
+              <Text style={[styles.label, !canShare && styles.labelDisabled]}>Share</Text>
             </Touchable>
-            <Touchable style={styles.option} onPress={() => choose(onTogglePin)}>
-              <Text style={styles.label}>{pinned ? 'Unpin' : 'Pin'}</Text>
+            <Touchable
+              style={[styles.option, !canPin && styles.optionDisabled]}
+              onPress={() => choose(onTogglePin)}
+              disabled={!canPin}
+            >
+              <Text style={[styles.label, !canPin && styles.labelDisabled]}>
+                {pinned ? 'Unpin' : 'Pin'}
+              </Text>
             </Touchable>
             {folders && onSelectFolder ? (
               <Touchable style={styles.option} onPress={() => setChoosingFolder(true)}>
@@ -259,6 +273,8 @@ const styles = StyleSheet.create({
   },
   sub: { color: colors.textFaint, fontSize: 14 },
   option: { paddingHorizontal: spacing.lg, paddingVertical: 15 },
+  optionDisabled: { opacity: 0.5 },
   label: { color: colors.text, fontSize: 16 },
+  labelDisabled: { color: colors.textFaint },
   danger: { color: colors.danger },
 });
