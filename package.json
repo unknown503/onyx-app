@@ -36,8 +36,9 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "types": "tsc --noEmit",
-    "prebuild:android": "expo prebuild --platform android --clean",
-    "build:android:release": "cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew assembleRelease && xdg-open ../android/app/build/outputs/apk/release"
+    "prebuild": "expo prebuild --platform android --clean",
+    "build:release": "cd android && JAVA_HOME=/usr/lib/jvm/java-17-openjdk ANDROID_HOME=/opt/android-sdk ./gradlew assembleRelease && xdg-open ../android/app/build/outputs/apk/release",
+    "install:release": "adb install android/app/build/outputs/apk/release/app-release.apk"
   },
   "private": true,
   "overrides": {
