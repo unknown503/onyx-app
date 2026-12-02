@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Folder } from '../../types';
@@ -150,7 +151,7 @@ function SheetContent({
                 onPress={() => setChoosingFolder(false)}
                 accessibilityLabel="Back"
               >
-                <View style={styles.backChevron} />
+                <MaterialIcons name="arrow-back" size={22} color={colors.text} />
               </Touchable>
             ) : null}
           </View>
@@ -158,7 +159,11 @@ function SheetContent({
         {choosingFolder && folders && onSelectFolder ? (
           <>
             <Touchable style={styles.option} onPress={() => choose(() => onSelectFolder(null))}>
-              <Text style={styles.label}>{folderId === null ? '✓ ' : ''}No folder</Text>
+              <MaterialIcons name="folder-off" size={22} color={colors.textDim} />
+              <Text style={[styles.label, styles.grow]}>No folder</Text>
+              {folderId === null ? (
+                <MaterialIcons name="check" size={22} color={colors.accentSoft} />
+              ) : null}
             </Touchable>
             {folders.map((folder) => (
               <Touchable
@@ -166,10 +171,13 @@ function SheetContent({
                 style={styles.option}
                 onPress={() => choose(() => onSelectFolder(folder.id))}
               >
-                <Text style={[styles.label, { color: folder.color }]}>
-                  {folderId === folder.id ? '✓ ' : ''}
+                <MaterialIcons name="folder" size={22} color={folder.color} />
+                <Text style={[styles.label, styles.grow]} numberOfLines={1}>
                   {folder.name}
                 </Text>
+                {folderId === folder.id ? (
+                  <MaterialIcons name="check" size={22} color={colors.accentSoft} />
+                ) : null}
               </Touchable>
             ))}
           </>
@@ -180,6 +188,11 @@ function SheetContent({
               onPress={() => choose(onShare)}
               disabled={!canShare}
             >
+              <MaterialIcons
+                name="share"
+                size={22}
+                color={canShare ? colors.textDim : colors.textFaint}
+              />
               <Text style={[styles.label, !canShare && styles.labelDisabled]}>Share</Text>
             </Touchable>
             <Touchable
@@ -187,22 +200,26 @@ function SheetContent({
               onPress={() => choose(onTogglePin)}
               disabled={!canPin}
             >
+              <MaterialIcons
+                name="push-pin"
+                size={22}
+                color={canPin ? colors.textDim : colors.textFaint}
+              />
               <Text style={[styles.label, !canPin && styles.labelDisabled]}>
                 {pinned ? 'Unpin' : 'Pin'}
               </Text>
             </Touchable>
             {folders && onSelectFolder ? (
               <Touchable style={styles.option} onPress={() => setChoosingFolder(true)}>
-                <Text style={styles.label}>
-                  Folder
-                  <Text style={styles.sub}>
-                    {'  '}
-                    {folders.find((folder) => folder.id === folderId)?.name ?? 'None'}
-                  </Text>
+                <MaterialIcons name="folder-open" size={22} color={colors.textDim} />
+                <Text style={[styles.label, styles.grow]}>Folder</Text>
+                <Text style={styles.sub} numberOfLines={1}>
+                  {folders.find((folder) => folder.id === folderId)?.name ?? 'None'}
                 </Text>
               </Touchable>
             ) : null}
             <Touchable style={styles.option} onPress={() => choose(onTrash)}>
+              <MaterialIcons name="delete" size={22} color={colors.danger} />
               <Text style={[styles.label, styles.danger]}>Move to trash</Text>
             </Touchable>
           </>
@@ -270,14 +287,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: spacing.md,
   },
-  backChevron: {
-    width: 10,
-    height: 10,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: colors.text,
-    transform: [{ rotate: '45deg' }, { translateX: 2 }, { translateY: -2 }],
-  },
+
   handle: {
     alignSelf: 'center',
     width: 36,
@@ -300,7 +310,14 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   sub: { color: colors.textFaint, fontSize: 14 },
-  option: { paddingHorizontal: spacing.lg, paddingVertical: 15 },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 15,
+  },
+  grow: { flex: 1 },
   optionDisabled: { opacity: 0.5 },
   label: { color: colors.text, fontSize: 16 },
   labelDisabled: { color: colors.textFaint },

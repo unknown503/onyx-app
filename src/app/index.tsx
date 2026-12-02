@@ -45,7 +45,6 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { selection, setSelection, query, setQuery, notes, folders, counts, reload } = useLibrary();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [sidebarManaging, setSidebarManaging] = useState(false);
   const [dialog, setDialog] = useState<FolderDialogState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -92,12 +91,10 @@ export default function HomeScreen() {
   function choose(next: Selection) {
     setSelection(next);
     setQuery('');
-    setSidebarManaging(false);
     setDrawerOpen(false);
   }
 
   function closeDrawer() {
-    setSidebarManaging(false);
     setDrawerOpen(false);
   }
 
@@ -283,8 +280,6 @@ export default function HomeScreen() {
           folders={folders}
           counts={counts}
           selection={selection}
-          managing={sidebarManaging}
-          onToggleManaging={() => setSidebarManaging((v) => !v)}
           onSelect={choose}
           onOpenTrash={() => {
             setDrawerOpen(false);
@@ -295,8 +290,6 @@ export default function HomeScreen() {
             router.push('/settings');
           }}
           onCreateFolder={() => setDialog({ mode: 'create' })}
-          onEditFolder={(folder) => setDialog({ mode: 'edit', folder })}
-          onDeleteFolder={confirmDeleteFolder}
           onFolderActions={folderActions}
         />
       </SideDrawer>

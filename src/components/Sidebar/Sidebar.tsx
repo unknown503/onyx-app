@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,14 +11,10 @@ export type SidebarProps = {
   folders: Folder[];
   counts: LibraryCounts;
   selection: Selection;
-  managing: boolean;
-  onToggleManaging: () => void;
   onSelect: (selection: Selection) => void;
   onOpenTrash: () => void;
   onOpenSettings: () => void;
   onCreateFolder: () => void;
-  onEditFolder: (folder: Folder) => void;
-  onDeleteFolder: (folder: Folder) => void;
   onFolderActions: (folder: Folder) => void;
 };
 
@@ -34,18 +31,13 @@ export function Sidebar({
   folders,
   counts,
   selection,
-  managing,
-  onToggleManaging,
   onSelect,
   onOpenTrash,
   onOpenSettings,
   onCreateFolder,
-  onEditFolder,
-  onDeleteFolder,
   onFolderActions,
 }: SidebarProps) {
   const insets = useSafeAreaInsets();
-  const isManaging = managing && folders.length > 0;
 
   return (
     <View
@@ -84,54 +76,33 @@ export function Sidebar({
           onPress={() => onSelect({ type: 'uncategorized' })}
         />
 
-        <Text style={styles.section}>Folders</Text>
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionLabel}>Folders</Text>
+          <Touchable
+            style={styles.addFolder}
+            onPress={onCreateFolder}
+            accessibilityLabel="New folder"
+          >
+            <MaterialCommunityIcons name="folder-plus-outline" size={20} color={colors.textDim} />
+          </Touchable>
+        </View>
         {folders.length === 0 ? (
           <Text style={styles.emptyFolders}>No folders yet.</Text>
         ) : (
-          folders.map((folder) =>
-            isManaging ? (
-              <View key={folder.id} style={styles.manageRow}>
-                <View style={[styles.dot, { backgroundColor: folder.color }]} />
-                <Text style={styles.manageLabel} numberOfLines={1}>
-                  {folder.name}
-                </Text>
-                <Touchable style={styles.manageAction} onPress={() => onEditFolder(folder)}>
-                  <Text style={styles.manageActionText}>Edit</Text>
-                </Touchable>
-                <Touchable style={styles.manageAction} onPress={() => onDeleteFolder(folder)}>
-                  <Text style={styles.manageDeleteText}>Delete</Text>
-                </Touchable>
-              </View>
-            ) : (
-              <NavRow
-                key={folder.id}
-                label={folder.name}
-                count={counts.byFolder[folder.id] ?? 0}
-                color={folder.color}
-                active={selection.type === 'folder' && selection.folderId === folder.id}
-                onPress={() => onSelect({ type: 'folder', folderId: folder.id })}
-                onLongPress={() => onFolderActions(folder)}
-              />
-            ),
-          )
+          folders.map((folder) => (
+            <NavRow
+              key={folder.id}
+              label={folder.name}
+              count={counts.byFolder[folder.id] ?? 0}
+              color={folder.color}
+              active={selection.type === 'folder' && selection.folderId === folder.id}
+              onPress={() => onSelect({ type: 'folder', folderId: folder.id })}
+              onLongPress={() => onFolderActions(folder)}
+            />
+          ))
         )}
       </ScrollView>
 
-      <View style={styles.folderControls}>
-        <Touchable style={styles.create} onPress={onCreateFolder}>
-          <Text style={styles.createLabel}>New folder</Text>
-        </Touchable>
-        {folders.length > 0 ? (
-          <Touchable
-            style={[styles.manageToggle, isManaging && styles.manageToggleActive]}
-            onPress={onToggleManaging}
-          >
-            <Text style={[styles.manageToggleLabel, isManaging && styles.manageToggleLabelActive]}>
-              {isManaging ? 'Done' : 'Manage'}
-            </Text>
-          </Touchable>
-        ) : null}
-      </View>
       <Touchable style={styles.trash} onPress={onOpenTrash}>
         <Text style={styles.trashLabel}>Trash</Text>
         <Text style={styles.trashCount}>{counts.trash}</Text>
