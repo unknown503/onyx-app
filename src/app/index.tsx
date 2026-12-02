@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { FlatList, Text, TextInput, View } from 'react-native';
+import { Animated, FlatList, Text, TextInput, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
@@ -29,6 +29,11 @@ import { styles } from '../styles/home.styles';
 import { colors, folderPalette, spacing } from '../theme';
 import type { Folder, FolderDialogState, NoteListItem, Selection } from '../types';
 
+const KICKER_HEIGHT = 16;
+const KICKER_MS = 140;
+const COMPACT_HIDE_ABOVE = 40;
+const COMPACT_SHOW_BELOW = 8;
+
 type ConfirmState = null | {
   title: string;
   message?: string;
@@ -44,6 +49,8 @@ export default function HomeScreen() {
   const [dialog, setDialog] = useState<FolderDialogState>(null);
   const [confirm, setConfirm] = useState<ConfirmState>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [kicker] = useState(() => new Animated.Value(1));
   const [sheetNote, setSheetNote] = useState<NoteListItem | null>(null);
 
   const activeFolder =
@@ -163,7 +170,15 @@ export default function HomeScreen() {
             <Text style={styles.menuLabel}>Menu</Text>
           </Touchable>
           <View style={styles.headingWrap}>
-            <Text style={styles.kicker}>Onyx</Text>
+            <Animated.View
+              style={{
+                opacity: kicker,
+                height: kicker.interpolate({ inputRange: [0, 1], outputRange: [0, KICKER_HEIGHT] }),
+                overflow: 'hidden',
+              }}
+            >
+              <Text style={styles.kicker}>Onyx</Text>
+            </Animated.View>
             <Text style={styles.heading} numberOfLines={1}>
               {heading}
             </Text>
@@ -209,6 +224,19 @@ export default function HomeScreen() {
 
         <FlatList
           data={notes}
+          onScroll={(event) => {
+            const offset = event.nativeEvent.contentOffset.y;
+            const next = compact ? offset > COMPACT_SHOW_BELOW : offset > COMPACT_HIDE_ABOVE;
+            if (next !== compact) {
+              setCompact(next);
+              Animated.timing(kicker, {
+                toValue: next ? 0 : 1,
+                duration: KICKER_MS,
+                useNativeDriver: false,
+              }).start();
+            }
+          }}
+          scrollEventThrottle={16}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[
             styles.list,

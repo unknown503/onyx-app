@@ -20,6 +20,7 @@ export const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
+    paddingBottom: 4
   },
   menu: {
     backgroundColor: colors.surface,

@@ -133,20 +133,30 @@ function SheetContent({
       >
         <View style={styles.grabArea} {...pan.panHandlers}>
           <View style={styles.handle} />
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text style={styles.subtitle} numberOfLines={1}>
-              {subtitle}
-            </Text>
-          ) : null}
+          <View style={styles.headerRow}>
+            <View style={styles.headerText}>
+              <Text style={styles.title} numberOfLines={1}>
+                {title}
+              </Text>
+              {subtitle ? (
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+            {choosingFolder ? (
+              <Touchable
+                style={styles.backButton}
+                onPress={() => setChoosingFolder(false)}
+                accessibilityLabel="Back"
+              >
+                <View style={styles.backChevron} />
+              </Touchable>
+            ) : null}
+          </View>
         </View>
         {choosingFolder && folders && onSelectFolder ? (
           <>
-            <Touchable style={styles.option} onPress={() => setChoosingFolder(false)}>
-              <Text style={styles.sub}>Back</Text>
-            </Touchable>
             <Touchable style={styles.option} onPress={() => choose(() => onSelectFolder(null))}>
               <Text style={styles.label}>{folderId === null ? '✓ ' : ''}No folder</Text>
             </Touchable>
@@ -250,6 +260,24 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   grabArea: { paddingTop: spacing.sm },
+  headerRow: { flexDirection: 'row', alignItems: 'center' },
+  headerText: { flex: 1 },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.md,
+  },
+  backChevron: {
+    width: 10,
+    height: 10,
+    borderLeftWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: colors.text,
+    transform: [{ rotate: '45deg' }, { translateX: 2 }, { translateY: -2 }],
+  },
   handle: {
     alignSelf: 'center',
     width: 36,
