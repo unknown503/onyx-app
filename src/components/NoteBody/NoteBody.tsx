@@ -19,9 +19,9 @@ import {
   normalizeBlocks,
   parseBlocks,
   serializeBlocks,
-} from '../../blocks';
-import { haptics } from '../../haptics';
-import { colors } from '../../theme';
+} from '../../utils/blocks';
+import { haptics } from '../../utils/haptics';
+import { colors } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
 import { styles } from './styles';
 

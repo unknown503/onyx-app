@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { libraryCounts, listFolders, listNotes, waitForPendingSaves } from '../db/notes';
-import { onLibraryChanged } from '../events';
+import { onLibraryChanged } from '../utils/events';
 import type { Folder, LibraryCounts, NoteListItem, Selection } from '../types';
 import { useDebouncedValue } from './useDebouncedValue';
 

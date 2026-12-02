@@ -2,7 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Touchable } from '../Touchable/Touchable';
-import { colors, spacing } from '../../theme';
+import { colors, spacing } from '../../utils/theme';
 import type { Folder, LibraryCounts, Selection } from '../../types';
 import { styles } from './styles';
 

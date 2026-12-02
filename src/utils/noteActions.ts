@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { Share } from 'react-native';
 
-import { restoreNote, trashNote } from './db/notes';
+import { restoreNote, trashNote } from '../db/notes';
 import { emitLibraryChanged } from './events';
 import { displayTitle } from './format';
 import { haptics } from './haptics';

@@ -6,11 +6,11 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState/EmptyState';
-import { TRASH_RETENTION_DAYS } from '../constants';
+import { TRASH_RETENTION_DAYS } from '../utils/constants';
 import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '../db/notes';
-import { displayTitle, previewText, trashCountdown } from '../format';
+import { displayTitle, previewText, trashCountdown } from '../utils/format';
 import { styles } from '../styles/trash.styles';
-import { spacing } from '../theme';
+import { spacing } from '../utils/theme';
 import type { NoteListItem } from '../types';
 
 export default function TrashScreen() {

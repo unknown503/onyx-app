@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { hideToast, useToast } from '../../toast';
-import { colors, spacing } from '../../theme';
+import { hideToast, useToast } from '../../utils/toast';
+import { colors, spacing } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
 
 export function ToastHost() {

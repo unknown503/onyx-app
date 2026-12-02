@@ -1,5 +1,5 @@
 import { MS_PER_DAY } from './constants';
-import type { Selection } from './types';
+import type { Selection } from '../types';
 
 export function displayTitle(title: string): string {
   const trimmed = title.trim();

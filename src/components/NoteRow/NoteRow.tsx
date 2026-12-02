@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
-import { displayTitle, formatWhen, previewText } from '../../format';
-import { colors } from '../../theme';
+import { displayTitle, formatWhen, previewText } from '../../utils/format';
+import { colors } from '../../utils/theme';
 import type { NoteListItem } from '../../types';
 import { Touchable } from '../Touchable/Touchable';
 import { styles } from './styles';

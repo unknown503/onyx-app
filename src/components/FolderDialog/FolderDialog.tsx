@@ -2,7 +2,7 @@ import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 
-import { colors, folderPalette } from '../../theme';
+import { colors, folderPalette } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
 import { DialogModal } from '../DialogModal/DialogModal';
 import { styles } from './styles';

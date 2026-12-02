@@ -12,8 +12,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Folder } from '../../types';
-import { haptics } from '../../haptics';
-import { colors, spacing } from '../../theme';
+import { haptics } from '../../utils/haptics';
+import { colors, spacing } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
 
 export type ActionsSheetProps = {

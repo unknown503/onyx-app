@@ -21,12 +21,12 @@ import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { NoteBody, type NoteBodyHandle } from '../../components/NoteBody/NoteBody';
 import { Touchable } from '../../components/Touchable/Touchable';
 import { getNote, listFolders, runSerializedSave, saveNote } from '../../db/notes';
-import { displayTitle, formatWhenLong } from '../../format';
-import { afterKeyboardHidden } from '../../keyboard';
-import { haptics } from '../../haptics';
-import { shareNote, trashWithUndo } from '../../noteActions';
+import { displayTitle, formatWhenLong } from '../../utils/format';
+import { afterKeyboardHidden } from '../../utils/keyboard';
+import { haptics } from '../../utils/haptics';
+import { shareNote, trashWithUndo } from '../../utils/noteActions';
 import { styles } from '../../styles/note.styles';
-import { colors, spacing } from '../../theme';
+import { colors, spacing } from '../../utils/theme';
 import type { Folder, NoteDraft, NoteSaveStatus } from '../../types';
 
 const SAVE_DEBOUNCE_MS = 280;

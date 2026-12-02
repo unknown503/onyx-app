@@ -20,13 +20,13 @@ import {
   setNotePinned,
   updateFolder,
 } from '../db/notes';
-import { displayTitle, selectionTitle } from '../format';
-import { afterKeyboardHidden } from '../keyboard';
-import { haptics } from '../haptics';
-import { shareNote, trashWithUndo } from '../noteActions';
+import { displayTitle, selectionTitle } from '../utils/format';
+import { afterKeyboardHidden } from '../utils/keyboard';
+import { haptics } from '../utils/haptics';
+import { shareNote, trashWithUndo } from '../utils/noteActions';
 import { useLibrary } from '../hooks/useLibrary';
 import { styles } from '../styles/home.styles';
-import { colors, folderPalette, spacing } from '../theme';
+import { colors, folderPalette, spacing } from '../utils/theme';
 import type { Folder, FolderDialogState, NoteListItem, Selection } from '../types';
 
 const KICKER_HEIGHT = 16;

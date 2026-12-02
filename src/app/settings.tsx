@@ -11,9 +11,9 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { Touchable } from '../components/Touchable/Touchable';
 import { backupFileName, createBackup, restoreBackup } from '../db/backup';
-import { emitLibraryChanged } from '../events';
-import { haptics } from '../haptics';
-import { colors } from '../theme';
+import { emitLibraryChanged } from '../utils/events';
+import { haptics } from '../utils/haptics';
+import { colors } from '../utils/theme';
 import { styles } from '../styles/settings.styles';
 
 type Message = { title: string; message: string } | null;
