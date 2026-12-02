@@ -81,6 +81,7 @@ export default function TrashScreen() {
         )}
         ListEmptyComponent={
           <EmptyState
+            icon="delete-sweep"
             title="Trash is empty"
             body={`Notes you remove wait here for ${TRASH_RETENTION_DAYS} days, then are deleted for good.`}
           />

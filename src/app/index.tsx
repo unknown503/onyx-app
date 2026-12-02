@@ -252,6 +252,7 @@ export default function HomeScreen() {
           )}
           ListEmptyComponent={
             <EmptyState
+              icon={query.trim() ? 'search-off' : 'edit-note'}
               title={query.trim() ? 'Nothing matches' : 'No notes here'}
               body={
                 query.trim()
