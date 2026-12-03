@@ -4,6 +4,7 @@ import {
   type EnrichedMarkdownTextInputInstance,
 } from 'react-native-enriched-markdown';
 
+import type { LineSelection } from '../../utils/blockOps';
 import type { Block } from '../../utils/blocks';
 import { colors } from '../../utils/theme';
 import { styles } from './styles';
@@ -15,6 +16,7 @@ export type TextBlockProps = {
   register: (instance: EnrichedMarkdownTextInputInstance | null) => void;
   onChange: (value: string) => void;
   onFocus: () => void;
+  onSelect: (selection: LineSelection) => void;
 };
 
 export function TextBlock({
@@ -24,9 +26,11 @@ export function TextBlock({
   register,
   onChange,
   onFocus,
+  onSelect,
 }: TextBlockProps) {
   const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
   const [initialText] = useState(block.text);
+  const plainRef = useRef(block.text);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => inputRef.current?.setValue(initialText));
@@ -42,7 +46,20 @@ export function TextBlock({
     <EnrichedMarkdownTextInput
       ref={inputRef}
       defaultValue={block.text}
+      onChangeText={(text) => {
+        plainRef.current = text;
+      }}
       onChangeMarkdown={onChange}
+      onChangeSelection={({ start, end }) => {
+        const plain = plainRef.current;
+        const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;
+        const endsOnBreak = end > start && plain[end - 1] === '\n';
+        onSelect({
+          startLine: lineAt(start),
+          endLine: lineAt(endsOnBreak ? end - 1 : end),
+          collapsed: start === end,
+        });
+      }}
       onFocus={onFocus}
       markdownShortcuts
       scrollEnabled={false}
