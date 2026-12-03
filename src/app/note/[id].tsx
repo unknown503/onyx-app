@@ -61,7 +61,7 @@ export default function NoteScreen() {
     status,
     updatedAt,
     saveErrorOpen,
-    setSaveErrorOpen,
+    dismissError,
     hydrate,
     update,
     leave,
@@ -226,14 +226,11 @@ export default function NoteScreen() {
           {
             label: 'Retry',
             tone: 'accent',
-            onPress: () => {
-              setSaveErrorOpen(false);
-              leave();
-            },
+            onPress: leave,
           },
           { label: 'Leave without saving', tone: 'danger', onPress: discardAndLeave },
         ]}
-        onClose={() => setSaveErrorOpen(false)}
+        onClose={dismissError}
       />
     </SafeAreaView>
   );

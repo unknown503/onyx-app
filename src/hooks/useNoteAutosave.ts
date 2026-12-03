@@ -10,6 +10,8 @@ import type { NoteDraft, NoteSaveStatus } from '../types';
 const SAVE_DEBOUNCE_MS = 280;
 const SAVED_VISIBLE_MS = 2000;
 
+type Phase = 'editing' | 'leaving' | 'trashing' | 'error';
+
 type Options = {
   db: SQLiteDatabase;
   noteId: string | null;
@@ -20,10 +22,10 @@ type Options = {
 export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options) {
   const [status, setStatus] = useState<NoteSaveStatus>('');
   const [updatedAt, setUpdatedAt] = useState('');
-  const [saveErrorOpen, setSaveErrorOpen] = useState(false);
+  const [phase, setPhase] = useState<Phase>('editing');
 
   const mountedRef = useRef(true);
-  const leavingRef = useRef(false);
+  const phaseRef = useRef<Phase>('editing');
   const noteIdRef = useRef<string | null>(noteId);
   const draftRef = useRef<NoteDraft>({
     title: '',
@@ -34,6 +36,11 @@ export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options)
   });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enqueueSaveRef = useRef<() => void>(() => undefined);
+
+  const go = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
 
   useEffect(() => {
     if (status !== 'Saved') {
@@ -87,13 +94,14 @@ export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options)
         pinned: draft.pinned,
       });
       noteIdRef.current = id;
-      if (draftRef.current === draft) {
+      const settled = draftRef.current === draft;
+      if (settled) {
         draftRef.current = { ...draft, dirty: false };
       } else {
         enqueueSaveRef.current();
       }
       if (mountedRef.current) {
-        setStatus('Saved');
+        setStatus(settled ? 'Saved' : 'Saving');
         setUpdatedAt(savedAt);
       }
     } catch (error) {
@@ -116,19 +124,14 @@ export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options)
   }, [enqueueSave]);
 
   const leave = useCallback(() => {
-    if (leavingRef.current) {
-      return;
-    }
-    leavingRef.current = true;
+    if (phaseRef.current === 'leaving' || phaseRef.current === 'trashing') return;
+    go('leaving');
     clearTimer();
     runSerializedSave(() => flushSave()).then(
       () => router.back(),
-      () => {
-        leavingRef.current = false;
-        setSaveErrorOpen(true);
-      },
+      () => go('error'),
     );
-  }, [clearTimer, flushSave]);
+  }, [clearTimer, flushSave, go]);
 
   useFocusEffect(
     useCallback(() => {
@@ -159,7 +162,7 @@ export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options)
 
   const update = useCallback(
     (partial: Partial<NoteDraft>) => {
-      if (!ready) {
+      if (!ready || phaseRef.current !== 'editing') {
         return;
       }
       draftRef.current = { ...draftRef.current, ...partial, dirty: true };
@@ -173,8 +176,9 @@ export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options)
       leave();
       return;
     }
+    if (phaseRef.current !== 'editing') return;
     void (async () => {
-      leavingRef.current = true;
+      go('trashing');
       clearTimer();
       try {
         await runSerializedSave(async () => {
@@ -185,28 +189,28 @@ export function useNoteAutosave({ db, noteId, initialFolderId, ready }: Options)
           }
         });
       } catch {
-        leavingRef.current = false;
-        setSaveErrorOpen(true);
+        go('error');
         return;
       }
       draftRef.current = { ...draftRef.current, dirty: false };
       router.back();
     })();
-  }, [clearTimer, db, flushSave, isUnsavedEmpty, leave]);
+  }, [clearTimer, db, flushSave, go, isUnsavedEmpty, leave]);
 
   const discardAndLeave = useCallback(() => {
-    setSaveErrorOpen(false);
-    leavingRef.current = true;
+    go('leaving');
     draftRef.current = { ...draftRef.current, dirty: false };
     router.back();
-  }, []);
+  }, [go]);
+
+  const dismissError = useCallback(() => go('editing'), [go]);
 
   return {
     draftRef,
     status,
     updatedAt,
-    saveErrorOpen,
-    setSaveErrorOpen,
+    saveErrorOpen: phase === 'error',
+    dismissError,
     hydrate,
     update,
     leave,
