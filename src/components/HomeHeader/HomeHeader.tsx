@@ -1,0 +1,83 @@
+import { Animated, Text, TextInput, View } from 'react-native';
+
+import { colors } from '../../utils/theme';
+import { Touchable } from '../Touchable/Touchable';
+import { styles } from './styles';
+
+const KICKER_HEIGHT = 16;
+
+export type HomeHeaderProps = {
+  heading: string;
+  kicker: Animated.Value;
+  searchOpen: boolean;
+  query: string;
+  onMenu: () => void;
+  onToggleSearch: () => void;
+  onQueryChange: (query: string) => void;
+};
+
+export function HomeHeader({
+  heading,
+  kicker,
+  searchOpen,
+  query,
+  onMenu,
+  onToggleSearch,
+  onQueryChange,
+}: HomeHeaderProps) {
+  return (
+    <>
+      <View style={styles.header}>
+        <Touchable style={styles.menu} onPress={onMenu}>
+          <Text style={styles.menuLabel}>Menu</Text>
+        </Touchable>
+        <View style={styles.headingWrap}>
+          <Animated.View
+            style={{
+              opacity: kicker,
+              height: kicker.interpolate({ inputRange: [0, 1], outputRange: [0, KICKER_HEIGHT] }),
+              overflow: 'hidden',
+            }}
+          >
+            <Text style={styles.kicker}>Onyx</Text>
+          </Animated.View>
+          <Text style={styles.heading} numberOfLines={1}>
+            {heading}
+          </Text>
+        </View>
+        <Touchable
+          style={styles.searchToggle}
+          onPress={onToggleSearch}
+          accessibilityLabel={searchOpen ? 'Close search' : 'Search notes'}
+        >
+          <View style={styles.searchIcon}>
+            <View style={styles.searchLens} />
+            <View style={styles.searchHandle} />
+          </View>
+        </Touchable>
+      </View>
+
+      {searchOpen ? (
+        <View style={styles.searchWrap}>
+          <View style={styles.searchBox}>
+            <TextInput
+              autoFocus
+              value={query}
+              onChangeText={onQueryChange}
+              placeholder={`Search ${heading.toLowerCase()}`}
+              placeholderTextColor={colors.textFaint}
+              style={styles.search}
+              autoCorrect={false}
+              returnKeyType="search"
+            />
+            {query.length > 0 ? (
+              <Touchable style={styles.clearButton} onPress={() => onQueryChange('')}>
+                <Text style={styles.clearLabel}>Clear</Text>
+              </Touchable>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+    </>
+  );
+}

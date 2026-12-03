@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
-
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { Touchable } from '../components/Touchable/Touchable';
 import { backupFileName, createBackup, restoreBackup } from '../db/backup';

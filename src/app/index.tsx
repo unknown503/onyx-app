@@ -1,55 +1,40 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Animated, FlatList, Text, TextInput, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
-import { ConfirmDialog, type DialogAction } from '../components/ConfirmDialog/ConfirmDialog';
+import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState/EmptyState';
 import { FolderDialog } from '../components/FolderDialog/FolderDialog';
 import { NoteRow } from '../components/NoteRow/NoteRow';
 import { ToastHost } from '../components/Toast/ToastHost';
+import { HomeHeader } from '../components/HomeHeader/HomeHeader';
 import { Touchable } from '../components/Touchable/Touchable';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { SideDrawer } from '../components/SideDrawer/SideDrawer';
-import {
-  createFolder,
-  deleteFolder,
-  isUniqueConstraintError,
-  setNotePinned,
-  updateFolder,
-} from '../db/notes';
+import { setNotePinned } from '../db/notes';
 import { displayTitle, selectionTitle } from '../utils/format';
 import { afterKeyboardHidden } from '../utils/keyboard';
 import { haptics } from '../utils/haptics';
 import { shareNote, trashWithUndo } from '../utils/noteActions';
+import { useCompactHeader } from '../hooks/useCompactHeader';
 import { useLibrary } from '../hooks/useLibrary';
+import { useLibraryActions } from '../hooks/useLibraryActions';
 import { styles } from '../styles/home.styles';
-import { colors, folderPalette, spacing } from '../utils/theme';
-import type { Folder, FolderDialogState, NoteListItem, Selection } from '../types';
-
-const KICKER_HEIGHT = 16;
-const KICKER_MS = 140;
-const COMPACT_HIDE_ABOVE = 40;
-const COMPACT_SHOW_BELOW = 8;
-
-type ConfirmState = null | {
-  title: string;
-  message?: string;
-  actions: DialogAction[];
-};
+import { folderPalette, spacing } from '../utils/theme';
+import type { NoteListItem, Selection } from '../types';
 
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const { selection, setSelection, query, setQuery, notes, folders, counts, reload } = useLibrary();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [dialog, setDialog] = useState<FolderDialogState>(null);
-  const [confirm, setConfirm] = useState<ConfirmState>(null);
+  const { dialog, setDialog, confirm, setConfirm, runAction, folderActions, saveFolder } =
+    useLibraryActions(db, reload);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [compact, setCompact] = useState(false);
-  const [kicker] = useState(() => new Animated.Value(1));
+  const { kicker, onScroll } = useCompactHeader();
   const [sheetNote, setSheetNote] = useState<NoteListItem | null>(null);
 
   const activeFolder =
@@ -57,23 +42,6 @@ export default function HomeScreen() {
       ? folders.find((folder) => folder.id === selection.folderId)
       : undefined;
   const heading = selectionTitle(selection, activeFolder?.name);
-
-  function showError(title: string, message: string) {
-    setConfirm({
-      title,
-      message,
-      actions: [{ label: 'OK', tone: 'accent', onPress: () => setConfirm(null) }],
-    });
-  }
-
-  async function runAction(action: () => Promise<void>) {
-    try {
-      await action();
-      await reload();
-    } catch {
-      showError('Something went wrong', 'The change could not be saved. Please try again.');
-    }
-  }
 
   function openNote(id: string) {
     router.push({ pathname: '/note/[id]', params: { id } });
@@ -98,141 +66,25 @@ export default function HomeScreen() {
     setDrawerOpen(false);
   }
 
-  function confirmDeleteFolder(folder: Folder) {
-    setConfirm({
-      title: 'Delete folder?',
-      message: `Remove "${folder.name}"? Notes inside move to Uncategorized.`,
-      actions: [
-        { label: 'Cancel', onPress: () => setConfirm(null) },
-        {
-          label: 'Delete',
-          tone: 'danger',
-          onPress: () => {
-            setConfirm(null);
-            void runAction(() => deleteFolder(db, folder.id));
-          },
-        },
-      ],
-    });
-  }
-
-  function folderActions(folder: Folder) {
-    setConfirm({
-      title: folder.name,
-      message: 'Edit this folder or remove it. Notes inside move to Uncategorized.',
-      actions: [
-        {
-          label: 'Edit folder',
-          tone: 'accent',
-          onPress: () => {
-            setConfirm(null);
-            setDialog({ mode: 'edit', folder });
-          },
-        },
-        {
-          label: 'Delete folder',
-          tone: 'danger',
-          onPress: () => {
-            confirmDeleteFolder(folder);
-          },
-        },
-        { label: 'Cancel', onPress: () => setConfirm(null) },
-      ],
-    });
-  }
-
-  async function saveFolder(name: string, color: string) {
-    try {
-      if (dialog?.mode === 'edit') {
-        await updateFolder(db, dialog.folder.id, name, color);
-      } else {
-        await createFolder(db, name, color);
-      }
-      setDialog(null);
-      await reload();
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
-        showError('Name already in use', 'Choose a different folder name.');
-      } else {
-        showError('Could not save folder', 'Something went wrong. Please try again.');
-      }
-    }
-  }
-
   return (
     <View style={styles.root}>
       <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-        <View style={styles.header}>
-          <Touchable style={styles.menu} onPress={() => setDrawerOpen(true)}>
-            <Text style={styles.menuLabel}>Menu</Text>
-          </Touchable>
-          <View style={styles.headingWrap}>
-            <Animated.View
-              style={{
-                opacity: kicker,
-                height: kicker.interpolate({ inputRange: [0, 1], outputRange: [0, KICKER_HEIGHT] }),
-                overflow: 'hidden',
-              }}
-            >
-              <Text style={styles.kicker}>Onyx</Text>
-            </Animated.View>
-            <Text style={styles.heading} numberOfLines={1}>
-              {heading}
-            </Text>
-          </View>
-          <Touchable
-            style={styles.searchToggle}
-            onPress={() => {
-              if (searchOpen) {
-                setQuery('');
-              }
-              setSearchOpen(!searchOpen);
-            }}
-            accessibilityLabel={searchOpen ? 'Close search' : 'Search notes'}
-          >
-            <View style={styles.searchIcon}>
-              <View style={styles.searchLens} />
-              <View style={styles.searchHandle} />
-            </View>
-          </Touchable>
-        </View>
-
-        {searchOpen ? (
-          <View style={styles.searchWrap}>
-            <View style={styles.searchBox}>
-              <TextInput
-                autoFocus
-                value={query}
-                onChangeText={setQuery}
-                placeholder={`Search ${heading.toLowerCase()}`}
-                placeholderTextColor={colors.textFaint}
-                style={styles.search}
-                autoCorrect={false}
-                returnKeyType="search"
-              />
-              {query.length > 0 ? (
-                <Touchable style={styles.clearButton} onPress={() => setQuery('')}>
-                  <Text style={styles.clearLabel}>Clear</Text>
-                </Touchable>
-              ) : null}
-            </View>
-          </View>
-        ) : null}
+        <HomeHeader
+          heading={heading}
+          kicker={kicker}
+          searchOpen={searchOpen}
+          query={query}
+          onMenu={() => setDrawerOpen(true)}
+          onToggleSearch={() => {
+            if (searchOpen) setQuery('');
+            setSearchOpen(!searchOpen);
+          }}
+          onQueryChange={setQuery}
+        />
 
         <FlatList
           data={notes}
-          onScroll={(event) => {
-            const offset = event.nativeEvent.contentOffset.y;
-            const next = compact ? offset > COMPACT_SHOW_BELOW : offset > COMPACT_HIDE_ABOVE;
-            if (next !== compact) {
-              setCompact(next);
-              Animated.timing(kicker, {
-                toValue: next ? 0 : 1,
-                duration: KICKER_MS,
-                useNativeDriver: false,
-              }).start();
-            }
-          }}
+          onScroll={onScroll}
           scrollEventThrottle={16}
           keyExtractor={(item) => item.id}
           contentContainerStyle={[

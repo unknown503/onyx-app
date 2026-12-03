@@ -16,6 +16,7 @@ import type { Folder } from '../../types';
 import { haptics } from '../../utils/haptics';
 import { colors, spacing } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
+import { styles } from './styles';
 
 export type ActionsSheetProps = {
   visible: boolean;
@@ -260,66 +261,3 @@ export function ActionsSheet(props: ActionsSheetProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFill, zIndex: 100, elevation: 100 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.bgElevated,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: colors.line,
-  },
-  grabArea: { paddingTop: spacing.sm },
-  headerRow: { flexDirection: 'row', alignItems: 'center' },
-  headerText: { flex: 1 },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.md,
-  },
-
-  handle: {
-    alignSelf: 'center',
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.line,
-    marginBottom: spacing.sm,
-  },
-  title: {
-    color: colors.textFaint,
-    fontSize: 13,
-    fontWeight: '600',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-  },
-  subtitle: {
-    color: colors.textFaint,
-    fontSize: 12,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-  },
-  sub: { color: colors.textFaint, fontSize: 14 },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 15,
-  },
-  grow: { flex: 1 },
-  optionDisabled: { opacity: 0.5 },
-  label: { color: colors.text, fontSize: 16 },
-  labelDisabled: { color: colors.textFaint },
-  danger: { color: colors.danger },
-});

@@ -6,11 +6,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Text, TextInput, View } from 'react-native';
-import {
-  EnrichedMarkdownTextInput,
-  type EnrichedMarkdownTextInputInstance,
-} from 'react-native-enriched-markdown';
+import { TextInput, View } from 'react-native';
+import { type EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown';
 
 import {
   type Block,
@@ -21,9 +18,9 @@ import {
   serializeBlocks,
 } from '../../utils/blocks';
 import { haptics } from '../../utils/haptics';
-import { colors } from '../../utils/theme';
-import { Touchable } from '../Touchable/Touchable';
 import { styles } from './styles';
+import { TaskRow } from './TaskRow';
+import { TextBlock } from './TextBlock';
 
 export type NoteBodyHandle = {
   format: (run: (input: EnrichedMarkdownTextInputInstance) => void) => void;
@@ -238,43 +235,23 @@ export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
         return (
           <View key={block.id}>
             {block.items.map((item) => (
-              <View key={item.id} style={styles.row}>
-                <Touchable
-                  style={styles.hit}
-                  onPress={() => {
-                    haptics.tap();
-                    updateItem(block.id, item.id, { checked: !item.checked });
-                  }}
-                  accessibilityLabel={item.checked ? 'Mark as not done' : 'Mark as done'}
-                >
-                  <View style={[styles.checkbox, item.checked && styles.checkboxChecked]}>
-                    {item.checked ? <Text style={styles.checkmark}>✓</Text> : null}
-                  </View>
-                </Touchable>
-                <TextInput
-                  ref={(instance) => {
-                    taskInputs.current[item.id] = instance;
-                  }}
-                  value={item.text}
-                  onChangeText={(text) => updateItem(block.id, item.id, { text })}
-                  onFocus={() => {
-                    focusRef.current = { kind: 'task', blockId: block.id, itemId: item.id };
-                  }}
-                  onSubmitEditing={() => submitItem(block.id, item.id)}
-                  onKeyPress={(event) => {
-                    if (event.nativeEvent.key === 'Backspace' && item.text.length === 0) {
-                      removeItem(block.id, item.id, 'before');
-                    }
-                  }}
-                  blurOnSubmit={false}
-                  returnKeyType="next"
-                  placeholder="List item"
-                  placeholderTextColor={colors.textFaint}
-                  cursorColor={colors.accent}
-                  selectionColor={colors.accentSoft}
-                  style={[styles.input, item.checked && styles.inputChecked]}
-                />
-              </View>
+              <TaskRow
+                key={item.id}
+                item={item}
+                register={(instance) => {
+                  taskInputs.current[item.id] = instance;
+                }}
+                onToggle={() => {
+                  haptics.tap();
+                  updateItem(block.id, item.id, { checked: !item.checked });
+                }}
+                onChangeText={(text) => updateItem(block.id, item.id, { text })}
+                onFocus={() => {
+                  focusRef.current = { kind: 'task', blockId: block.id, itemId: item.id };
+                }}
+                onSubmit={() => submitItem(block.id, item.id)}
+                onBackspaceEmpty={() => removeItem(block.id, item.id, 'before')}
+              />
             ))}
           </View>
         );
@@ -282,62 +259,3 @@ export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
     </View>
   );
 }
-
-type TextBlockProps = {
-  block: Extract<Block, { type: 'text' }>;
-  isLast: boolean;
-  showPlaceholder: boolean;
-  register: (instance: EnrichedMarkdownTextInputInstance | null) => void;
-  onChange: (value: string) => void;
-  onFocus: () => void;
-};
-
-function TextBlock({
-  block,
-  isLast,
-  showPlaceholder,
-  register,
-  onChange,
-  onFocus,
-}: TextBlockProps) {
-  const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
-  const [initialText] = useState(block.text);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => inputRef.current?.setValue(initialText));
-    return () => cancelAnimationFrame(frame);
-  }, [initialText]);
-
-  useEffect(() => {
-    register(inputRef.current);
-    return () => register(null);
-  });
-
-  return (
-    <EnrichedMarkdownTextInput
-      ref={inputRef}
-      defaultValue={block.text}
-      onChangeMarkdown={onChange}
-      onFocus={onFocus}
-      markdownShortcuts
-      scrollEnabled={false}
-      markdownStyle={editorStyle}
-      placeholder={showPlaceholder ? 'Write the note' : undefined}
-      placeholderTextColor={colors.textFaint}
-      cursorColor={colors.accent}
-      selectionColor={colors.accentSoft}
-      style={[styles.text, isLast ? styles.textLast : styles.textMiddle]}
-    />
-  );
-}
-
-const editorStyle = {
-  h1: { color: '#FFFFFF' },
-  h2: { color: '#FFFFFF' },
-  h3: { color: '#FFFFFF' },
-  h4: { color: '#FFFFFF' },
-  h5: { color: '#FFFFFF' },
-  h6: { color: '#FFFFFF' },
-  strong: { color: '#FFFFFF' },
-  link: { color: colors.accentSoft },
-};
