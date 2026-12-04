@@ -6,6 +6,7 @@ import {
 
 import type { LineSelection } from '../../utils/blockOps';
 import type { Block } from '../../utils/blocks';
+import { moveHeadingDown } from '../../utils/headings';
 import { colors } from '../../utils/theme';
 import { styles } from './styles';
 
@@ -31,6 +32,23 @@ export function TextBlock({
   const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
   const [initialText] = useState(block.text);
   const plainRef = useRef(block.text);
+  const markdownRef = useRef(block.text);
+
+  function handleMarkdown(markdown: string) {
+    const previous = markdownRef.current;
+    markdownRef.current = markdown;
+    onChange(markdown);
+    const moved = moveHeadingDown(previous, markdown);
+    if (!moved) return;
+    requestAnimationFrame(() => {
+      const plainLines = plainRef.current.split('\n');
+      const caret = plainLines.slice(0, moved.line).reduce((sum, line) => sum + line.length + 1, 0);
+      markdownRef.current = moved.markdown;
+      inputRef.current?.setValue(moved.markdown);
+      onChange(moved.markdown);
+      requestAnimationFrame(() => inputRef.current?.setSelection(caret, caret));
+    });
+  }
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => inputRef.current?.setValue(initialText));
@@ -49,7 +67,7 @@ export function TextBlock({
       onChangeText={(text) => {
         plainRef.current = text;
       }}
-      onChangeMarkdown={onChange}
+      onChangeMarkdown={handleMarkdown}
       onChangeSelection={({ start, end }) => {
         const plain = plainRef.current;
         const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;

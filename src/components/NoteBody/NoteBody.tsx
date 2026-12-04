@@ -30,6 +30,7 @@ import { TextBlock } from './TextBlock';
 export type NoteBodyHandle = {
   format: (run: (input: EnrichedMarkdownTextInputInstance) => void) => void;
   addTask: () => void;
+  focusStart: () => void;
 };
 
 type NoteBodyProps = {
@@ -111,6 +112,16 @@ export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
       }
     },
     addTask,
+    focusStart: () => {
+      const first = blocksRef.current[0];
+      if (first?.type === 'text') {
+        const input = textInputs.current[first.id];
+        input?.focus();
+        input?.setSelection(0, 0);
+      } else if (first) {
+        taskInputs.current[first.items[0].id]?.focus();
+      }
+    },
   }));
 
   return (

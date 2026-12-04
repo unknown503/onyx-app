@@ -166,6 +166,9 @@ export default function NoteScreen() {
               placeholder="Title"
               placeholderTextColor={colors.textFaint}
               style={styles.title}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => bodyRef.current?.focusStart()}
               editable={ready}
             />
 
