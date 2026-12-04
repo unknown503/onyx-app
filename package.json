@@ -41,6 +41,11 @@
     "install:release": "adb install android/app/build/outputs/apk/release/app-release.apk"
   },
   "private": true,
+  "enriched-markdown": {
+    "enableCodeHighlight": false,
+    "enableVideo": false,
+    "enableMath": false
+  },
   "overrides": {
     "react-dom": "19.3.0"
   }
