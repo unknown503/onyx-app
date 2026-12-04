@@ -35,6 +35,7 @@ const SCROLL_TOP_SCREENS = 0.2;
 const SCROLL_TOP_SIZE = 44;
 const CARET_MARGIN = 24;
 const END_SPACER_HEIGHT = 160;
+const TRANSITION_MS = 400;
 
 export default function NoteScreen() {
   const db = useSQLiteContext();
@@ -44,7 +45,8 @@ export default function NoteScreen() {
   const initialFolderId = isNew && typeof params.folderId === 'string' ? params.folderId : null;
 
   const [ready, setReady] = useState(false);
-  const [bodyShown, setBodyShown] = useState(false);
+  const [transitionDone, setTransitionDone] = useState(false);
+  const bodyShown = ready && transitionDone;
   const [missing, setMissing] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -121,12 +123,9 @@ export default function NoteScreen() {
   }, [db, isNew, params.id, hydrate]);
 
   useEffect(() => {
-    if (!ready) {
-      return;
-    }
-    const frame = requestAnimationFrame(() => setBodyShown(true));
-    return () => cancelAnimationFrame(frame);
-  }, [ready]);
+    const timer = setTimeout(() => setTransitionDone(true), TRANSITION_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   function updateScrollTopDim() {
     const caret = lastCaret.current;
