@@ -11,10 +11,12 @@ import { type EnrichedMarkdownTextInputInstance } from 'react-native-enriched-ma
 
 import {
   appendTask,
+  backspaceFromText,
   type BlockEdit,
   changeText,
   convertLinesToTasks,
   type Focus,
+  itemToText,
   type LineSelection,
   removeChecklist,
   removeItem,
@@ -30,6 +32,8 @@ import { styles } from './styles';
 import { TaskRow } from './TaskRow';
 import { TextBlock } from './TextBlock';
 
+const KEYBOARD_RESTORE_MS = 150;
+
 export type NoteBodyHandle = {
   format: (run: (input: EnrichedMarkdownTextInputInstance) => void) => void;
   addTask: () => void;
@@ -40,7 +44,7 @@ export type NoteBodyHandle = {
 type NoteBodyProps = {
   initialMarkdown: string;
   onChange: (markdown: string) => void;
-  onCaretMove?: (windowY: number, height: number) => void;
+  onCaretMove?: (windowY: number, height: number, reveal: boolean) => void;
   ref?: Ref<NoteBodyHandle>;
 };
 
@@ -65,10 +69,53 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
     if (!edit) {
       return;
     }
-    commit(edit.blocks);
-    if (edit.focus) {
-      pendingFocus.current = edit.focus;
+    if (edit.blocks === blocksRef.current) {
+      const target = edit.focus;
+      if (target) {
+        requestAnimationFrame(() => focusTarget(target));
+      }
+      return;
     }
+    const focused = edit.focus ? focusTarget(edit.focus) : false;
+    commit(edit.blocks);
+    const target = edit.focus;
+    if (!target) {
+      return;
+    }
+    if (focused) {
+      setTimeout(() => focusTarget(target, false), KEYBOARD_RESTORE_MS);
+    } else {
+      pendingFocus.current = target;
+    }
+  }
+
+  function focusTarget(target: Focus, placeCaret = true): boolean {
+    if (target.kind === 'text') {
+      const input = textInputs.current[target.id];
+      if (!input) {
+        return false;
+      }
+      input.focus();
+      if (placeCaret && target.caret) {
+        const block = blocksRef.current.find((entry) => entry.id === target.id);
+        const end = plainLengths.current[target.id] ?? approxPlainLength(block?.type === 'text' ? block.text : '');
+        const position = target.caret === 'end' ? end : 0;
+        input.setSelection(position, position);
+      }
+      return true;
+    }
+    const input = taskInputs.current[target.itemId];
+    if (!input) {
+      return false;
+    }
+    input.focus();
+    if (placeCaret && target.caret) {
+      const block = blocksRef.current.find((entry) => entry.id === target.blockId);
+      const item = block?.type === 'task' ? block.items.find((entry) => entry.id === target.itemId) : undefined;
+      const position = target.caret === 'end' ? (item?.text.length ?? 0) : 0;
+      input.setSelection(position, position);
+    }
+    return true;
   }
 
   useEffect(() => {
@@ -77,12 +124,9 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
       return;
     }
     pendingFocus.current = null;
-    if (target.kind === 'text') {
-      textInputs.current[target.id]?.focus();
-    } else {
-      taskInputs.current[target.itemId]?.focus();
-    }
+    requestAnimationFrame(() => focusTarget(target));
   }, [blocks]);
+
 
   function addTask() {
     haptics.tap();
@@ -161,7 +205,8 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
               onPlainLength={(length) => {
                 plainLengths.current[block.id] = length;
               }}
-              onCaret={(windowY, height) => onCaretMove?.(windowY, height)}
+              onCaret={(windowY, height) => onCaretMove?.(windowY, height, true)}
+              onBackspaceStart={() => apply(backspaceFromText(blocksRef.current, block.id))}
               onSelect={(selection) => {
                 selectionRef.current = { ...selection, id: block.id };
               }}
@@ -187,7 +232,9 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
                 onFocus={() => {
                   focusRef.current = { kind: 'task', blockId: block.id, itemId: item.id };
                 }}
-                onSubmit={() => apply(submitItem(blocksRef.current, block.id, item.id))}
+                onCaret={(windowY, height) => onCaretMove?.(windowY, height, false)}
+                onSubmit={(caret) => apply(submitItem(blocksRef.current, block.id, item.id, caret))}
+                onBackspaceStart={() => apply(itemToText(blocksRef.current, block.id, item.id))}
                 onBackspaceEmpty={() =>
                   apply(removeItem(blocksRef.current, block.id, item.id, 'before'))
                 }

@@ -20,6 +20,7 @@ export type TextBlockProps = {
   onSelect: (selection: LineSelection) => void;
   onPlainLength: (length: number) => void;
   onCaret: (windowY: number, height: number) => void;
+  onBackspaceStart: () => void;
 };
 
 export function TextBlock({
@@ -32,11 +33,13 @@ export function TextBlock({
   onSelect,
   onPlainLength,
   onCaret,
+  onBackspaceStart,
 }: TextBlockProps) {
   const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
   const [initialText] = useState(block.text);
   const plainRef = useRef(block.text);
   const markdownRef = useRef(block.text);
+  const caretRef = useRef({ start: 0, end: 0 });
 
   function handleMarkdown(markdown: string) {
     const previous = markdownRef.current;
@@ -76,7 +79,14 @@ export function TextBlock({
       onCaretRectChange={(rect) => {
         inputRef.current?.measureInWindow((_x, y) => onCaret(y + rect.y, rect.height));
       }}
+      onKeyPress={(event) => {
+        const { start, end } = caretRef.current;
+        if (event.nativeEvent.key === 'Backspace' && start === 0 && end === 0) {
+          onBackspaceStart();
+        }
+      }}
       onChangeSelection={({ start, end }) => {
+        caretRef.current = { start, end };
         const plain = plainRef.current;
         const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;
         const endsOnBreak = end > start && plain[end - 1] === '\n';

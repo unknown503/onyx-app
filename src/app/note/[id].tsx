@@ -57,6 +57,8 @@ export default function NoteScreen() {
   const areaRef = useRef<ComponentRef<typeof View>>(null);
   const bodyRef = useRef<NoteBodyHandle>(null);
   const scrollOffset = useRef(0);
+  const areaRect = useRef({ y: 0, height: 0 });
+  const lastCaret = useRef<{ bottom: number; offset: number } | null>(null);
   const { height: windowHeight } = useWindowDimensions();
   const [scrollY] = useState(() => new Animated.Value(0));
   const { overlap: keyboardOverlap, visible: keyboardVisible } = useKeyboardOverlap(areaRef);
@@ -116,27 +118,52 @@ export default function NoteScreen() {
     };
   }, [db, isNew, params.id, hydrate]);
 
-  function handleCaretMove(caretY: number, caretHeight: number) {
-    areaRef.current?.measureInWindow((_x, areaY, _w, areaHeight) => {
-      const caretBottom = caretY + caretHeight;
-      const visibleBottom = areaY + areaHeight - keyboardOverlap - barHeight - CARET_MARGIN;
-      const visibleTop = areaY + CARET_MARGIN;
-      if (caretBottom > visibleBottom) {
-        scrollRef.current?.scrollTo({
-          y: scrollOffset.current + caretBottom - visibleBottom,
-          animated: true,
-        });
-      } else if (caretY < visibleTop) {
-        scrollRef.current?.scrollTo({
-          y: Math.max(0, scrollOffset.current - (visibleTop - caretY)),
-          animated: true,
-        });
-      }
-      const buttonTop =
-        areaY + areaHeight - (barHeight + keyboardOverlap + spacing.md) - SCROLL_TOP_SIZE;
-      setScrollTopDimmed(caretBottom > buttonTop - spacing.md);
+  function updateScrollTopDim() {
+    const caret = lastCaret.current;
+    if (!caret) {
+      return;
+    }
+    const caretBottom = caret.bottom - (scrollOffset.current - caret.offset);
+    const { y, height } = areaRect.current;
+    const buttonTop = y + height - (barHeight + keyboardOverlap + spacing.md) - SCROLL_TOP_SIZE;
+    setScrollTopDimmed(caretBottom > buttonTop - spacing.md);
+  }
+
+  function measureArea(then?: () => void) {
+    areaRef.current?.measureInWindow((_x, y, _w, height) => {
+      areaRect.current = { y, height };
+      then?.();
     });
   }
+
+  function handleCaretMove(caretY: number, caretHeight: number, reveal: boolean) {
+    measureArea(() => {
+      const caretBottom = caretY + caretHeight;
+      lastCaret.current = { bottom: caretBottom, offset: scrollOffset.current };
+      if (reveal) {
+        const { y: areaY, height: areaHeight } = areaRect.current;
+        const visibleBottom = areaY + areaHeight - keyboardOverlap - barHeight - CARET_MARGIN;
+        const visibleTop = areaY + CARET_MARGIN;
+        if (caretBottom > visibleBottom) {
+          scrollRef.current?.scrollTo({
+            y: scrollOffset.current + caretBottom - visibleBottom,
+            animated: true,
+          });
+        } else if (caretY < visibleTop) {
+          scrollRef.current?.scrollTo({
+            y: Math.max(0, scrollOffset.current - (visibleTop - caretY)),
+            animated: true,
+          });
+        }
+      }
+      updateScrollTopDim();
+    });
+  }
+
+  useEffect(() => {
+    measureArea(updateScrollTopDim);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyboardOverlap, keyboardVisible, barHeight, showScrollTop]);
 
   function togglePinned() {
     const next = !pinned;
@@ -166,7 +193,12 @@ export default function NoteScreen() {
         onMore={() => afterKeyboardHidden(() => setSheetOpen(true))}
       />
 
-      <View ref={areaRef} style={styles.flex} collapsable={false}>
+      <View
+        ref={areaRef}
+        style={styles.flex}
+        collapsable={false}
+        onLayout={() => measureArea(updateScrollTopDim)}
+      >
         <KeyboardAvoidingView
           style={[styles.flex, Platform.OS === 'android' && { paddingBottom: keyboardOverlap }]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -180,6 +212,7 @@ export default function NoteScreen() {
             onScroll={(event) => {
               const offset = event.nativeEvent.contentOffset.y;
               scrollOffset.current = offset;
+              updateScrollTopDim();
               scrollY.setValue(offset);
               const past = offset > windowHeight * SCROLL_TOP_SCREENS;
               setShowScrollTop((current) => (current === past ? current : past));

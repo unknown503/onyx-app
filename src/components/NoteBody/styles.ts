@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.sm,
   },
   checkbox: {
@@ -45,12 +45,14 @@ export const styles = StyleSheet.create({
   },
   hit: {
     padding: spacing.xs,
+    marginTop: 1,
   },
   input: {
     flex: 1,
     color: colors.text,
     fontSize: 16,
-    paddingVertical: 8,
+    lineHeight: 24,
+    paddingVertical: 4,
   },
   inputChecked: {
     color: colors.textFaint,

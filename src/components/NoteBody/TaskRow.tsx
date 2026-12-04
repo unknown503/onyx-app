@@ -1,4 +1,4 @@
-import { type ComponentRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 import type { Block } from '../../utils/blocks';
@@ -14,8 +14,10 @@ export type TaskRowProps = {
   onToggle: () => void;
   onChangeText: (text: string) => void;
   onFocus: () => void;
-  onSubmit: () => void;
+  onCaret: (windowY: number, height: number) => void;
+  onSubmit: (caret: number) => void;
   onBackspaceEmpty: () => void;
+  onBackspaceStart: () => void;
 };
 
 export function TaskRow({
@@ -24,9 +26,18 @@ export function TaskRow({
   onToggle,
   onChangeText,
   onFocus,
+  onCaret,
   onSubmit,
   onBackspaceEmpty,
+  onBackspaceStart,
 }: TaskRowProps) {
+  const selection = useRef({ start: 0, end: 0 });
+  const inputRef = useRef<ComponentRef<typeof TextInput> | null>(null);
+
+  function reportCaret() {
+    inputRef.current?.measureInWindow((_x, y, _w, height) => onCaret(y, height));
+  }
+
   return (
     <View style={styles.row}>
       <Touchable
@@ -39,18 +50,33 @@ export function TaskRow({
         </View>
       </Touchable>
       <TextInput
-        ref={register}
+        ref={(instance) => {
+          inputRef.current = instance;
+          register(instance);
+        }}
         value={item.text}
         onChangeText={onChangeText}
-        onFocus={onFocus}
-        onSubmitEditing={onSubmit}
+        onFocus={() => {
+          onFocus();
+          reportCaret();
+        }}
+        onSelectionChange={(event) => {
+          selection.current = event.nativeEvent.selection;
+          reportCaret();
+        }}
+        onSubmitEditing={() => onSubmit(selection.current.start)}
         onKeyPress={(event) => {
-          if (event.nativeEvent.key === 'Backspace' && item.text.length === 0) {
+          if (event.nativeEvent.key !== 'Backspace') {
+            return;
+          }
+          if (item.text.length === 0) {
             onBackspaceEmpty();
+          } else if (selection.current.start === 0 && selection.current.end === 0) {
+            onBackspaceStart();
           }
         }}
-        submitBehavior="blurAndSubmit"
-        returnKeyType="next"
+        multiline
+        submitBehavior="submit"
         placeholder="List item"
         placeholderTextColor={colors.textFaint}
         cursorColor={colors.accent}

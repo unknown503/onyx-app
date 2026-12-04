@@ -1,6 +1,10 @@
 import { type Block, newTaskItem, newTextBlock } from './blocks';
 
-export type Focus = { kind: 'text'; id: string } | { kind: 'task'; blockId: string; itemId: string };
+type Caret = 'start' | 'end';
+
+export type Focus =
+  | { kind: 'text'; id: string; caret?: Caret }
+  | { kind: 'task'; blockId: string; itemId: string; caret?: Caret };
 export type LineSelection = { startLine: number; endLine: number; collapsed: boolean };
 export type BlockEdit = { blocks: Block[]; focus?: Focus } | null;
 
@@ -15,7 +19,10 @@ function lastTextBlockId(blocks: Block[]): string {
   return blocks[0].id;
 }
 
-function removeBlockAt(list: Block[], index: number): { blocks: Block[]; focusId: string } {
+function removeBlockAt(
+  list: Block[],
+  index: number,
+): { blocks: Block[]; focusId: string; caret?: Caret } {
   const next = list.filter((_, position) => position !== index);
   const before = next[index - 1];
   const after = next[index];
@@ -24,7 +31,10 @@ function removeBlockAt(list: Block[], index: number): { blocks: Block[]; focusId
     next.splice(index - 1, 2, merged);
     return { blocks: next, focusId: merged.id };
   }
-  return { blocks: next, focusId: (after?.type === 'text' ? after : before)?.id ?? '' };
+  if (after?.type === 'text') {
+    return { blocks: next, focusId: after.id, caret: 'start' };
+  }
+  return { blocks: next, focusId: before?.id ?? '', caret: before?.type === 'text' ? 'end' : undefined };
 }
 
 export function appendTask(blocks: Block[], focus: Focus | null): BlockEdit {
@@ -128,22 +138,29 @@ export function changeText(blocks: Block[], blockId: string, text: string): Bloc
   };
 }
 
-export function submitItem(blocks: Block[], blockId: string, itemId: string): BlockEdit {
+export function submitItem(
+  blocks: Block[],
+  blockId: string,
+  itemId: string,
+  caret: number,
+): BlockEdit {
   const block = blocks.find((entry) => entry.id === blockId);
   if (block?.type !== 'task') {
     return null;
   }
   const itemIndex = block.items.findIndex((item) => item.id === itemId);
+  const item = block.items[itemIndex];
   const isLast = itemIndex === block.items.length - 1;
-  if (block.items[itemIndex].text.length === 0 && isLast) {
+  if (item.text.length === 0 && isLast) {
     return removeItem(blocks, blockId, itemId, 'after');
   }
-  const created = newTaskItem();
+  const split = Math.min(Math.max(caret, 0), item.text.length);
+  const created = newTaskItem(item.text.slice(split));
   const items = [...block.items];
-  items.splice(itemIndex + 1, 0, created);
+  items.splice(itemIndex, 1, { ...item, text: item.text.slice(0, split) }, created);
   return {
     blocks: blocks.map((entry) => (entry === block ? { ...block, items } : entry)),
-    focus: { kind: 'task', blockId, itemId: created.id },
+    focus: { kind: 'task', blockId, itemId: created.id, caret: 'start' },
   };
 }
 
@@ -163,7 +180,10 @@ export function removeItem(
 
   if (items.length === 0) {
     const result = removeBlockAt(blocks, blockIndex);
-    return { blocks: result.blocks, focus: { kind: 'text', id: result.focusId } };
+    return {
+      blocks: result.blocks,
+      focus: { kind: 'text', id: result.focusId, caret: result.caret },
+    };
   }
 
   const next = blocks.map((entry) => (entry === block ? { ...block, items } : entry));
@@ -171,9 +191,65 @@ export function removeItem(
     const following = blocks[blockIndex + 1];
     return {
       blocks: next,
-      focus: following?.type === 'text' ? { kind: 'text', id: following.id } : undefined,
+      focus:
+        following?.type === 'text'
+          ? { kind: 'text', id: following.id, caret: 'start' }
+          : undefined,
     };
   }
-  const target = items[Math.max(0, itemIndex - 1)];
-  return { blocks: next, focus: { kind: 'task', blockId, itemId: target.id } };
+  const previous = blocks[blockIndex - 1];
+  if (itemIndex === 0 && previous?.type === 'text') {
+    return { blocks: next, focus: { kind: 'text', id: previous.id, caret: 'end' } };
+  }
+  if (itemIndex === 0) {
+    return { blocks: next, focus: { kind: 'task', blockId, itemId: items[0].id, caret: 'start' } };
+  }
+  return {
+    blocks: next,
+    focus: { kind: 'task', blockId, itemId: items[itemIndex - 1].id, caret: 'end' },
+  };
+}
+
+export function itemToText(blocks: Block[], blockId: string, itemId: string): BlockEdit {
+  const blockIndex = blocks.findIndex((block) => block.id === blockId);
+  const block = blocks[blockIndex];
+  if (block?.type !== 'task') {
+    return null;
+  }
+  const itemIndex = block.items.findIndex((item) => item.id === itemId);
+  const head = block.items.slice(0, itemIndex);
+  const tail = block.items.slice(itemIndex + 1);
+  const text = newTextBlock(block.items[itemIndex].text);
+  const replacement: Block[] = [
+    ...(head.length > 0 ? [{ ...block, items: head }] : []),
+    text,
+    ...(tail.length > 0
+      ? [{ id: `${tail[0].id}-block`, type: 'task' as const, items: tail }]
+      : []),
+  ];
+  const next = [...blocks];
+  next.splice(blockIndex, 1, ...replacement);
+  return { blocks: next, focus: { kind: 'text', id: text.id, caret: 'start' } };
+}
+
+export function backspaceFromText(blocks: Block[], blockId: string): BlockEdit {
+  const index = blocks.findIndex((block) => block.id === blockId);
+  const block = blocks[index];
+  const previous = blocks[index - 1];
+  if (block?.type !== 'text' || previous?.type !== 'task') {
+    return null;
+  }
+  const lastItem = previous.items[previous.items.length - 1];
+  const focus: Focus = { kind: 'task', blockId: previous.id, itemId: lastItem.id, caret: 'end' };
+  const following = blocks[index + 1];
+  if (block.text.length > 0 || !following) {
+    return { blocks, focus };
+  }
+  const next = [...blocks];
+  if (following?.type === 'task') {
+    next.splice(index - 1, 3, { ...previous, items: [...previous.items, ...following.items] });
+  } else {
+    next.splice(index, 1);
+  }
+  return { blocks: next, focus };
 }
