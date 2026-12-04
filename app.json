@@ -37,7 +37,8 @@
           "backgroundColor": "#222329"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "./plugins/android-optimizations"
     ]
   }
 }
