@@ -14,6 +14,9 @@ export const styles = StyleSheet.create({
   pressed: {
     opacity: 0.78,
   },
+  loading: {
+    flex: 1,
+  },
   list: {
     paddingHorizontal: spacing.md,
     flexGrow: 1,

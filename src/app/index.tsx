@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { FlatList, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
@@ -23,13 +23,13 @@ import { useCompactHeader } from '../hooks/useCompactHeader';
 import { useLibrary } from '../hooks/useLibrary';
 import { useLibraryActions } from '../hooks/useLibraryActions';
 import { styles } from '../styles/home.styles';
-import { folderPalette, spacing } from '../utils/theme';
+import { colors, folderPalette, spacing } from '../utils/theme';
 import type { NoteListItem, Selection } from '../types';
 
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
-  const { selection, setSelection, query, setQuery, notes, folders, counts, reload } = useLibrary();
+  const { selection, setSelection, query, setQuery, notes, loaded, folders, counts, reload } = useLibrary();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { dialog, setDialog, confirm, setConfirm, runAction, folderActions, saveFolder } =
     useLibraryActions(db, reload);
@@ -68,7 +68,12 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <View
+        style={[
+          styles.screen,
+          { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
+        ]}
+      >
         <HomeHeader
           heading={heading}
           kicker={kicker}
@@ -103,15 +108,19 @@ export default function HomeScreen() {
             />
           )}
           ListEmptyComponent={
-            <EmptyState
-              icon={query.trim() ? 'search-off' : 'edit-note'}
-              title={query.trim() ? 'Nothing matches' : 'No notes here'}
-              body={
-                query.trim()
-                  ? 'Try another word, or clear the search.'
-                  : 'Start a note with the button below. It can live on its own, or inside a folder.'
-              }
-            />
+            loaded ? (
+              <EmptyState
+                icon={query.trim() ? 'search-off' : 'edit-note'}
+                title={query.trim() ? 'Nothing matches' : 'No notes here'}
+                body={
+                  query.trim()
+                    ? 'Try another word, or clear the search.'
+                    : 'Start a note with the button below. It can live on its own, or inside a folder.'
+                }
+              />
+            ) : (
+              <ActivityIndicator color={colors.textFaint} style={styles.loading} />
+            )
           }
         />
 
@@ -124,7 +133,7 @@ export default function HomeScreen() {
             <View style={styles.fabPlusVertical} />
           </View>
         </Touchable>
-      </SafeAreaView>
+      </View>
 
       <ToastHost />
 

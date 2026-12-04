@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   KeyboardAvoidingView,
   Platform,
@@ -43,6 +44,7 @@ export default function NoteScreen() {
   const initialFolderId = isNew && typeof params.folderId === 'string' ? params.folderId : null;
 
   const [ready, setReady] = useState(false);
+  const [bodyShown, setBodyShown] = useState(false);
   const [missing, setMissing] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -117,6 +119,14 @@ export default function NoteScreen() {
       cancelled = true;
     };
   }, [db, isNew, params.id, hydrate]);
+
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => setBodyShown(true));
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
 
   function updateScrollTopDim() {
     const caret = lastCaret.current;
@@ -234,7 +244,10 @@ export default function NoteScreen() {
               editable={ready}
             />
 
-            {ready ? (
+            {!bodyShown && !missing ? (
+              <ActivityIndicator color={colors.textFaint} style={styles.loading} />
+            ) : null}
+            {bodyShown ? (
               <NoteBody
                 ref={bodyRef}
                 initialMarkdown={body}
@@ -245,7 +258,7 @@ export default function NoteScreen() {
                 }}
               />
             ) : null}
-            {ready ? (
+            {bodyShown ? (
               <Pressable
                 style={{ height: END_SPACER_HEIGHT }}
                 onPress={() => bodyRef.current?.focusEnd()}

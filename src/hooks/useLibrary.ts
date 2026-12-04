@@ -16,6 +16,7 @@ export function useLibrary() {
   const [query, setQuery] = useState('');
   const [notes, setNotes] = useState<NoteListItem[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [counts, setCounts] = useState<LibraryCounts>(emptyCounts);
   const searchTerm = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
   const latestNotesRequest = useRef(0);
@@ -46,6 +47,7 @@ export function useLibrary() {
       return;
     }
     setNotes(nextNotes);
+    setLoaded(true);
   }, [db, searchTerm, selection]);
 
   const reload = useCallback(() => Promise.all([loadMeta(), loadNotes()]).then(() => undefined), [
@@ -67,5 +69,5 @@ export function useLibrary() {
     }, [loadNotes]),
   );
 
-  return { selection, setSelection, query, setQuery, notes, folders, counts, reload };
+  return { selection, setSelection, query, setQuery, notes, loaded, folders, counts, reload };
 }

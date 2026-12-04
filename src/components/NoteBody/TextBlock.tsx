@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import {
   EnrichedMarkdownTextInput,
   type EnrichedMarkdownTextInputInstance,
@@ -14,16 +14,16 @@ export type TextBlockProps = {
   block: Extract<Block, { type: 'text' }>;
   isLast: boolean;
   showPlaceholder: boolean;
-  register: (instance: EnrichedMarkdownTextInputInstance | null) => void;
-  onChange: (value: string) => void;
-  onFocus: () => void;
-  onSelect: (selection: LineSelection) => void;
-  onPlainLength: (length: number) => void;
+  register: (id: string, instance: EnrichedMarkdownTextInputInstance | null) => void;
+  onChange: (id: string, value: string) => void;
+  onFocus: (id: string) => void;
+  onSelect: (id: string, selection: LineSelection) => void;
+  onPlainLength: (id: string, length: number) => void;
   onCaret: (windowY: number, height: number) => void;
-  onBackspaceStart: () => void;
+  onBackspaceStart: (id: string) => void;
 };
 
-export function TextBlock({
+export const TextBlock = memo(function TextBlock({
   block,
   isLast,
   showPlaceholder,
@@ -44,7 +44,7 @@ export function TextBlock({
   function handleMarkdown(markdown: string) {
     const previous = markdownRef.current;
     markdownRef.current = markdown;
-    onChange(markdown);
+    onChange(block.id, markdown);
     const moved = moveHeadingDown(previous, markdown);
     if (!moved) return;
     requestAnimationFrame(() => {
@@ -52,7 +52,7 @@ export function TextBlock({
       const caret = plainLines.slice(0, moved.line).reduce((sum, line) => sum + line.length + 1, 0);
       markdownRef.current = moved.markdown;
       inputRef.current?.setValue(moved.markdown);
-      onChange(moved.markdown);
+      onChange(block.id, moved.markdown);
       requestAnimationFrame(() => inputRef.current?.setSelection(caret, caret));
     });
   }
@@ -63,8 +63,8 @@ export function TextBlock({
   }, [initialText]);
 
   useEffect(() => {
-    register(inputRef.current);
-    return () => register(null);
+    register(block.id, inputRef.current);
+    return () => register(block.id, null);
   });
 
   return (
@@ -73,7 +73,7 @@ export function TextBlock({
       defaultValue={block.text}
       onChangeText={(text) => {
         plainRef.current = text;
-        onPlainLength(text.length);
+        onPlainLength(block.id, text.length);
       }}
       onChangeMarkdown={handleMarkdown}
       onCaretRectChange={(rect) => {
@@ -82,7 +82,7 @@ export function TextBlock({
       onKeyPress={(event) => {
         const { start, end } = caretRef.current;
         if (event.nativeEvent.key === 'Backspace' && start === 0 && end === 0) {
-          onBackspaceStart();
+          onBackspaceStart(block.id);
         }
       }}
       onChangeSelection={({ start, end }) => {
@@ -90,13 +90,13 @@ export function TextBlock({
         const plain = plainRef.current;
         const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;
         const endsOnBreak = end > start && plain[end - 1] === '\n';
-        onSelect({
+        onSelect(block.id, {
           startLine: lineAt(start),
           endLine: lineAt(endsOnBreak ? end - 1 : end),
           collapsed: start === end,
         });
       }}
-      onFocus={onFocus}
+      onFocus={() => onFocus(block.id)}
       markdownShortcuts
       scrollEnabled={false}
       markdownStyle={editorStyle}
@@ -107,7 +107,7 @@ export function TextBlock({
       style={[styles.text, isLast ? styles.textLast : styles.textMiddle]}
     />
   );
-}
+});
 
 const editorStyle = {
   h1: { color: '#FFFFFF' },

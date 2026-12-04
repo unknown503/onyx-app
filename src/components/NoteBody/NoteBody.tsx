@@ -1,6 +1,7 @@
 import {
   type ComponentRef,
   type Ref,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -26,7 +27,11 @@ import {
 import {
   approxPlainLength,
   type Block,
-  normalizeBlocks, parseBlocks, serializeBlocks } from '../../utils/blocks';
+  normalizeBlocks,
+  parseBlocks,
+  serializeBlocks,
+} from '../../utils/blocks';
+import { useProgressiveRows } from '../../hooks/useProgressiveRows';
 import { haptics } from '../../utils/haptics';
 import { styles } from './styles';
 import { TaskRow } from './TaskRow';
@@ -58,38 +63,21 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
   const textInputs = useRef<Record<string, EnrichedMarkdownTextInputInstance | null>>({});
   const taskInputs = useRef<Record<string, ComponentRef<typeof TextInput> | null>>({});
 
-  function commit(next: Block[]) {
+  const onChangeRef = useRef(onChange);
+  const onCaretMoveRef = useRef(onCaretMove);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    onCaretMoveRef.current = onCaretMove;
+  });
+
+  const commit = useCallback((next: Block[]) => {
     const normalized = normalizeBlocks(next);
     blocksRef.current = normalized;
     setBlocks(normalized);
-    onChange(serializeBlocks(normalized));
-  }
+    onChangeRef.current(serializeBlocks(normalized));
+  }, []);
 
-  function apply(edit: BlockEdit) {
-    if (!edit) {
-      return;
-    }
-    if (edit.blocks === blocksRef.current) {
-      const target = edit.focus;
-      if (target) {
-        requestAnimationFrame(() => focusTarget(target));
-      }
-      return;
-    }
-    const focused = edit.focus ? focusTarget(edit.focus) : false;
-    commit(edit.blocks);
-    const target = edit.focus;
-    if (!target) {
-      return;
-    }
-    if (focused) {
-      setTimeout(() => focusTarget(target, false), KEYBOARD_RESTORE_MS);
-    } else {
-      pendingFocus.current = target;
-    }
-  }
-
-  function focusTarget(target: Focus, placeCaret = true): boolean {
+  const focusTarget = useCallback((target: Focus, placeCaret = true): boolean => {
     if (target.kind === 'text') {
       const input = textInputs.current[target.id];
       if (!input) {
@@ -116,7 +104,31 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
       input.setSelection(position, position);
     }
     return true;
-  }
+  }, []);
+
+  const apply = useCallback((edit: BlockEdit) => {
+    if (!edit) {
+      return;
+    }
+    if (edit.blocks === blocksRef.current) {
+      const target = edit.focus;
+      if (target) {
+        requestAnimationFrame(() => focusTarget(target));
+      }
+      return;
+    }
+    const focused = edit.focus ? focusTarget(edit.focus) : false;
+    commit(edit.blocks);
+    const target = edit.focus;
+    if (!target) {
+      return;
+    }
+    if (focused) {
+      setTimeout(() => focusTarget(target, false), KEYBOARD_RESTORE_MS);
+    } else {
+      pendingFocus.current = target;
+    }
+  }, [commit, focusTarget]);
 
   useEffect(() => {
     const target = pendingFocus.current;
@@ -125,8 +137,7 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
     }
     pendingFocus.current = null;
     requestAnimationFrame(() => focusTarget(target));
-  }, [blocks]);
-
+  }, [blocks, focusTarget]);
 
   function addTask() {
     haptics.tap();
@@ -184,60 +195,109 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
     },
   }));
 
+  const { rowBudget, rowStarts } = useProgressiveRows(blocks);
+
+  const registerText = useCallback((id: string, instance: EnrichedMarkdownTextInputInstance | null) => {
+    textInputs.current[id] = instance;
+  }, []);
+  const registerTask = useCallback((id: string, instance: ComponentRef<typeof TextInput> | null) => {
+    taskInputs.current[id] = instance;
+  }, []);
+  const changeTextBlock = useCallback(
+    (id: string, value: string) => apply(changeText(blocksRef.current, id, value)),
+    [apply],
+  );
+  const focusText = useCallback((id: string) => {
+    focusRef.current = { kind: 'text', id };
+  }, []);
+  const setPlainLength = useCallback((id: string, length: number) => {
+    plainLengths.current[id] = length;
+  }, []);
+  const caretFromText = useCallback(
+    (windowY: number, height: number) => onCaretMoveRef.current?.(windowY, height, true),
+    [],
+  );
+  const caretFromTask = useCallback(
+    (windowY: number, height: number) => onCaretMoveRef.current?.(windowY, height, false),
+    [],
+  );
+  const backspaceText = useCallback(
+    (id: string) => apply(backspaceFromText(blocksRef.current, id)),
+    [apply],
+  );
+  const selectText = useCallback((id: string, selection: LineSelection) => {
+    selectionRef.current = { ...selection, id };
+  }, []);
+  const toggleItem = useCallback(
+    (blockId: string, item: { id: string; checked: boolean }) => {
+      haptics.tap();
+      apply(updateItem(blocksRef.current, blockId, item.id, { checked: !item.checked }));
+    },
+    [apply],
+  );
+  const changeItem = useCallback(
+    (blockId: string, itemId: string, text: string) =>
+      apply(updateItem(blocksRef.current, blockId, itemId, { text })),
+    [apply],
+  );
+  const focusItem = useCallback((blockId: string, itemId: string) => {
+    focusRef.current = { kind: 'task', blockId, itemId };
+  }, []);
+  const submit = useCallback(
+    (blockId: string, itemId: string, caret: number) =>
+      apply(submitItem(blocksRef.current, blockId, itemId, caret)),
+    [apply],
+  );
+  const backspaceItem = useCallback(
+    (blockId: string, itemId: string) => apply(itemToText(blocksRef.current, blockId, itemId)),
+    [apply],
+  );
+  const backspaceEmpty = useCallback(
+    (blockId: string, itemId: string) =>
+      apply(removeItem(blocksRef.current, blockId, itemId, 'before')),
+    [apply],
+  );
+
   return (
     <View style={styles.root}>
       {blocks.map((block, blockIndex) => {
+        const remainingRows = rowBudget - rowStarts[blockIndex];
+        if (remainingRows <= 0) {
+          return null;
+        }
         if (block.type === 'text') {
-          const isLast = blockIndex === blocks.length - 1;
           return (
             <TextBlock
               key={block.id}
               block={block}
-              isLast={isLast}
+              isLast={blockIndex === blocks.length - 1}
               showPlaceholder={blocks.length === 1}
-              register={(instance) => {
-                textInputs.current[block.id] = instance;
-              }}
-              onChange={(value) => apply(changeText(blocksRef.current, block.id, value))}
-              onFocus={() => {
-                focusRef.current = { kind: 'text', id: block.id };
-              }}
-              onPlainLength={(length) => {
-                plainLengths.current[block.id] = length;
-              }}
-              onCaret={(windowY, height) => onCaretMove?.(windowY, height, true)}
-              onBackspaceStart={() => apply(backspaceFromText(blocksRef.current, block.id))}
-              onSelect={(selection) => {
-                selectionRef.current = { ...selection, id: block.id };
-              }}
+              register={registerText}
+              onChange={changeTextBlock}
+              onFocus={focusText}
+              onPlainLength={setPlainLength}
+              onCaret={caretFromText}
+              onBackspaceStart={backspaceText}
+              onSelect={selectText}
             />
           );
         }
+        const visibleItems = block.items.slice(0, remainingRows);
         return (
           <View key={block.id}>
-            {block.items.map((item) => (
+            {visibleItems.map((item) => (
               <TaskRow
                 key={item.id}
+                blockId={block.id}
                 item={item}
-                register={(instance) => {
-                  taskInputs.current[item.id] = instance;
-                }}
-                onToggle={() => {
-                  haptics.tap();
-                  apply(updateItem(blocksRef.current, block.id, item.id, { checked: !item.checked }));
-                }}
-                onChangeText={(text) =>
-                  apply(updateItem(blocksRef.current, block.id, item.id, { text }))
-                }
-                onFocus={() => {
-                  focusRef.current = { kind: 'task', blockId: block.id, itemId: item.id };
-                }}
-                onCaret={(windowY, height) => onCaretMove?.(windowY, height, false)}
-                onSubmit={(caret) => apply(submitItem(blocksRef.current, block.id, item.id, caret))}
-                onBackspaceStart={() => apply(itemToText(blocksRef.current, block.id, item.id))}
-                onBackspaceEmpty={() =>
-                  apply(removeItem(blocksRef.current, block.id, item.id, 'before'))
-                }
+                register={registerTask}
+                onToggle={toggleItem}
+                onChangeText={changeItem}
+                onFocus={focusItem}
+                onCaret={caretFromTask}
+                onSubmit={submit}
+                onBackspaceStart={backspaceItem}
+                onBackspaceEmpty={backspaceEmpty}
               />
             ))}
           </View>
