@@ -46,6 +46,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
+  scrollTopDimmed: {
+    opacity: 0.25,
+  },
   scrollTopLabel: {
     color: colors.text,
     fontSize: 20,

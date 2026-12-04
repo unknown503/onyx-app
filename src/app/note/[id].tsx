@@ -5,6 +5,7 @@ import {
   Animated,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   Text,
   TextInput,
   useWindowDimensions,
@@ -30,6 +31,9 @@ import { colors, spacing } from '../../utils/theme';
 import type { Folder } from '../../types';
 
 const SCROLL_TOP_SCREENS = 0.2;
+const SCROLL_TOP_SIZE = 44;
+const CARET_MARGIN = 24;
+const END_SPACER_HEIGHT = 160;
 
 export default function NoteScreen() {
   const db = useSQLiteContext();
@@ -47,10 +51,12 @@ export default function NoteScreen() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [barHeight, setBarHeight] = useState(0);
+  const [scrollTopDimmed, setScrollTopDimmed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const scrollRef = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const areaRef = useRef<ComponentRef<typeof View>>(null);
   const bodyRef = useRef<NoteBodyHandle>(null);
+  const scrollOffset = useRef(0);
   const { height: windowHeight } = useWindowDimensions();
   const [scrollY] = useState(() => new Animated.Value(0));
   const { overlap: keyboardOverlap, visible: keyboardVisible } = useKeyboardOverlap(areaRef);
@@ -110,6 +116,28 @@ export default function NoteScreen() {
     };
   }, [db, isNew, params.id, hydrate]);
 
+  function handleCaretMove(caretY: number, caretHeight: number) {
+    areaRef.current?.measureInWindow((_x, areaY, _w, areaHeight) => {
+      const caretBottom = caretY + caretHeight;
+      const visibleBottom = areaY + areaHeight - keyboardOverlap - barHeight - CARET_MARGIN;
+      const visibleTop = areaY + CARET_MARGIN;
+      if (caretBottom > visibleBottom) {
+        scrollRef.current?.scrollTo({
+          y: scrollOffset.current + caretBottom - visibleBottom,
+          animated: true,
+        });
+      } else if (caretY < visibleTop) {
+        scrollRef.current?.scrollTo({
+          y: Math.max(0, scrollOffset.current - (visibleTop - caretY)),
+          animated: true,
+        });
+      }
+      const buttonTop =
+        areaY + areaHeight - (barHeight + keyboardOverlap + spacing.md) - SCROLL_TOP_SIZE;
+      setScrollTopDimmed(caretBottom > buttonTop - spacing.md);
+    });
+  }
+
   function togglePinned() {
     const next = !pinned;
     haptics.success();
@@ -151,6 +179,7 @@ export default function NoteScreen() {
             showsVerticalScrollIndicator={false}
             onScroll={(event) => {
               const offset = event.nativeEvent.contentOffset.y;
+              scrollOffset.current = offset;
               scrollY.setValue(offset);
               const past = offset > windowHeight * SCROLL_TOP_SCREENS;
               setShowScrollTop((current) => (current === past ? current : past));
@@ -176,10 +205,18 @@ export default function NoteScreen() {
               <NoteBody
                 ref={bodyRef}
                 initialMarkdown={body}
+                onCaretMove={handleCaretMove}
                 onChange={(value) => {
                   setBody(value);
                   update({ body: value });
                 }}
+              />
+            ) : null}
+            {ready ? (
+              <Pressable
+                style={{ height: END_SPACER_HEIGHT }}
+                onPress={() => bodyRef.current?.focusEnd()}
+                accessibilityLabel="Go to end of note"
               />
             ) : null}
           </Animated.ScrollView>
@@ -193,7 +230,11 @@ export default function NoteScreen() {
         </KeyboardAvoidingView>
         {showScrollTop ? (
           <Touchable
-            style={[styles.scrollTop, { bottom: barHeight + keyboardOverlap + spacing.md }]}
+            style={[
+              styles.scrollTop,
+              { bottom: barHeight + keyboardOverlap + spacing.md },
+              scrollTopDimmed && styles.scrollTopDimmed,
+            ]}
             onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
             accessibilityLabel="Scroll to top"
           >

@@ -21,7 +21,10 @@ import {
   submitItem,
   updateItem,
 } from '../../utils/blockOps';
-import { type Block, normalizeBlocks, parseBlocks, serializeBlocks } from '../../utils/blocks';
+import {
+  approxPlainLength,
+  type Block,
+  normalizeBlocks, parseBlocks, serializeBlocks } from '../../utils/blocks';
 import { haptics } from '../../utils/haptics';
 import { styles } from './styles';
 import { TaskRow } from './TaskRow';
@@ -31,20 +34,23 @@ export type NoteBodyHandle = {
   format: (run: (input: EnrichedMarkdownTextInputInstance) => void) => void;
   addTask: () => void;
   focusStart: () => void;
+  focusEnd: () => void;
 };
 
 type NoteBodyProps = {
   initialMarkdown: string;
   onChange: (markdown: string) => void;
+  onCaretMove?: (windowY: number, height: number) => void;
   ref?: Ref<NoteBodyHandle>;
 };
 
-export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
+export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBodyProps) {
   const [blocks, setBlocks] = useState(() => parseBlocks(initialMarkdown));
   const blocksRef = useRef(blocks);
   const focusRef = useRef<Focus | null>(null);
   const selectionRef = useRef<(LineSelection & { id: string }) | null>(null);
   const pendingFocus = useRef<Focus | null>(null);
+  const plainLengths = useRef<Record<string, number>>({});
   const textInputs = useRef<Record<string, EnrichedMarkdownTextInputInstance | null>>({});
   const taskInputs = useRef<Record<string, ComponentRef<typeof TextInput> | null>>({});
 
@@ -112,6 +118,16 @@ export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
       }
     },
     addTask,
+    focusEnd: () => {
+      const last = blocksRef.current[blocksRef.current.length - 1];
+      if (last?.type !== 'text') {
+        return;
+      }
+      const input = textInputs.current[last.id];
+      const length = plainLengths.current[last.id] ?? approxPlainLength(last.text);
+      input?.focus();
+      input?.setSelection(length, length);
+    },
     focusStart: () => {
       const first = blocksRef.current[0];
       if (first?.type === 'text') {
@@ -142,6 +158,10 @@ export function NoteBody({ initialMarkdown, onChange, ref }: NoteBodyProps) {
               onFocus={() => {
                 focusRef.current = { kind: 'text', id: block.id };
               }}
+              onPlainLength={(length) => {
+                plainLengths.current[block.id] = length;
+              }}
+              onCaret={(windowY, height) => onCaretMove?.(windowY, height)}
               onSelect={(selection) => {
                 selectionRef.current = { ...selection, id: block.id };
               }}

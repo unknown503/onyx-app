@@ -74,3 +74,14 @@ export function serializeBlocks(blocks: Block[]): string {
   }
   return parts.join('\n');
 }
+
+export function approxPlainLength(markdown: string): number {
+  return markdown
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^(?:#{1,6} |[-*+] |\d+\. )/, '')
+        .replace(/\*\*|__|~~|[*_`]/g, ''),
+    )
+    .join('\n').length;
+}

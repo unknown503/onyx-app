@@ -18,6 +18,8 @@ export type TextBlockProps = {
   onChange: (value: string) => void;
   onFocus: () => void;
   onSelect: (selection: LineSelection) => void;
+  onPlainLength: (length: number) => void;
+  onCaret: (windowY: number, height: number) => void;
 };
 
 export function TextBlock({
@@ -28,6 +30,8 @@ export function TextBlock({
   onChange,
   onFocus,
   onSelect,
+  onPlainLength,
+  onCaret,
 }: TextBlockProps) {
   const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
   const [initialText] = useState(block.text);
@@ -66,8 +70,12 @@ export function TextBlock({
       defaultValue={block.text}
       onChangeText={(text) => {
         plainRef.current = text;
+        onPlainLength(text.length);
       }}
       onChangeMarkdown={handleMarkdown}
+      onCaretRectChange={(rect) => {
+        inputRef.current?.measureInWindow((_x, y) => onCaret(y + rect.y, rect.height));
+      }}
       onChangeSelection={({ start, end }) => {
         const plain = plainRef.current;
         const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;
