@@ -4,10 +4,10 @@ import {
   type EnrichedMarkdownTextInputInstance,
 } from 'react-native-enriched-markdown';
 
-import type { LineSelection } from '../../utils/blockOps';
-import type { Block } from '../../utils/blocks';
-import { moveHeadingDown } from '../../utils/headings';
-import { colors } from '../../utils/theme';
+import type { LineSelection } from '@/utils/blockOps';
+import type { Block } from '@/utils/blocks';
+import { moveHeadingDown } from '@/utils/headings';
+import { colors } from '@/utils/theme';
 import { styles } from './styles';
 
 export type TextBlockProps = {

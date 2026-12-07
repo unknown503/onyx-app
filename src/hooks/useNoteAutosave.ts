@@ -3,9 +3,9 @@ import { type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler } from 'react-native';
 
-import { runSerializedSave, saveNote } from '../db/notes';
-import { trashWithUndo } from '../utils/noteActions';
-import type { NoteDraft, NoteSaveStatus } from '../types';
+import { runSerializedSave, saveNote } from '@/db/notes';
+import { trashWithUndo } from '@/utils/noteActions';
+import type { NoteDraft, NoteSaveStatus } from '@/types';
 
 const SAVE_DEBOUNCE_MS = 280;
 const SAVED_VISIBLE_MS = 2000;

@@ -1,7 +1,7 @@
 import { Animated, Text, View } from 'react-native';
 
-import type { NoteSaveStatus } from '../../types';
-import { Touchable } from '../Touchable/Touchable';
+import type { NoteSaveStatus } from '@/types';
+import { Touchable } from '@/components/Touchable/Touchable';
 import { styles } from './styles';
 
 const TITLE_FADE_START = 20;

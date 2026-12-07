@@ -6,8 +6,8 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { migrate } from '../db/migrate';
-import { colors } from '../utils/theme';
+import { migrate } from '@/db/migrate';
+import { colors } from '@/utils/theme';
 
 export default function RootLayout() {
   useEffect(() => {

@@ -1,9 +1,9 @@
 import { type ComponentRef, memo, useRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
-import type { Block } from '../../utils/blocks';
-import { colors } from '../../utils/theme';
-import { Touchable } from '../Touchable/Touchable';
+import type { Block } from '@/utils/blocks';
+import { colors } from '@/utils/theme';
+import { Touchable } from '@/components/Touchable/Touchable';
 import { styles } from './styles';
 
 type TaskItem = Extract<Block, { type: 'task' }>['items'][number];

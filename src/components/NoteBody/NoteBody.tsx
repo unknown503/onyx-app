@@ -23,16 +23,16 @@ import {
   removeItem,
   submitItem,
   updateItem,
-} from '../../utils/blockOps';
+} from '@/utils/blockOps';
 import {
   approxPlainLength,
   type Block,
   normalizeBlocks,
   parseBlocks,
   serializeBlocks,
-} from '../../utils/blocks';
-import { useProgressiveRows } from '../../hooks/useProgressiveRows';
-import { haptics } from '../../utils/haptics';
+} from '@/utils/blocks';
+import { useProgressiveRows } from '@/hooks/useProgressiveRows';
+import { haptics } from '@/utils/haptics';
 import { styles } from './styles';
 import { TaskRow } from './TaskRow';
 import { TextBlock } from './TextBlock';

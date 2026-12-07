@@ -2,9 +2,9 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { libraryCounts, listFolders, listNotes, waitForPendingSaves } from '../db/notes';
-import { onLibraryChanged } from '../utils/events';
-import type { Folder, LibraryCounts, NoteListItem, Selection } from '../types';
+import { libraryCounts, listFolders, listNotes, waitForPendingSaves } from '@/db/notes';
+import { onLibraryChanged } from '@/utils/events';
+import type { Folder, LibraryCounts, NoteListItem, Selection } from '@/types';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const SEARCH_DEBOUNCE_MS = 200;

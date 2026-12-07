@@ -2,8 +2,8 @@ import { type EnrichedMarkdownTextInputInstance } from 'react-native-enriched-ma
 import { type RefObject } from 'react';
 import { Text, View } from 'react-native';
 
-import type { NoteBodyHandle } from '../NoteBody/NoteBody';
-import { Touchable } from '../Touchable/Touchable';
+import type { NoteBodyHandle } from '@/components/NoteBody/NoteBody';
+import { Touchable } from '@/components/Touchable/Touchable';
 import { styles } from './styles';
 
 const formatActions: {

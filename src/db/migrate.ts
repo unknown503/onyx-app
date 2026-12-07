@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { folderPalette } from '../utils/theme';
+import { folderPalette } from '@/utils/theme';
 import { createId, nowIso } from './ids';
 import { purgeExpiredTrash } from './notes';
 

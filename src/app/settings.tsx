@@ -7,14 +7,14 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
-import { Touchable } from '../components/Touchable/Touchable';
-import { Download, Share } from '../components/icons';
-import { backupFileName, createBackup, restoreBackup } from '../db/backup';
-import { emitLibraryChanged } from '../utils/events';
-import { haptics } from '../utils/haptics';
-import { colors } from '../utils/theme';
-import { styles } from '../styles/settings.styles';
+import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { Touchable } from '@/components/Touchable/Touchable';
+import { Download, Share } from '@/components/icons';
+import { backupFileName, createBackup, restoreBackup } from '@/db/backup';
+import { emitLibraryChanged } from '@/utils/events';
+import { haptics } from '@/utils/haptics';
+import { colors } from '@/utils/theme';
+import { styles } from '@/styles/settings.styles';
 
 type Message = { title: string; message: string } | null;
 

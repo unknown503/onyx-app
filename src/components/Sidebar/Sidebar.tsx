@@ -1,10 +1,10 @@
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Touchable } from '../Touchable/Touchable';
-import { FolderPlus, Settings } from '../icons';
-import { colors, spacing } from '../../utils/theme';
-import type { Folder, LibraryCounts, Selection } from '../../types';
+import { Touchable } from '@/components/Touchable/Touchable';
+import { FolderPlus, Settings } from '@/components/icons';
+import { colors, spacing } from '@/utils/theme';
+import type { Folder, LibraryCounts, Selection } from '@/types';
 import { styles } from './styles';
 
 export type SidebarProps = {

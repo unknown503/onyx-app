@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, BackHandler, Dimensions, Easing, Keyboard, Pressable, View } from 'react-native';
 
-import { spacing } from '../../utils/theme';
+import { spacing } from '@/utils/theme';
 import { styles } from './styles';
 
 export type DialogModalProps = {

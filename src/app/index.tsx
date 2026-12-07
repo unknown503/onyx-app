@@ -12,17 +12,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
-import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
-import { EmptyState } from '../components/EmptyState/EmptyState';
-import { FolderDialog } from '../components/FolderDialog/FolderDialog';
-import { NoteRow } from '../components/NoteRow/NoteRow';
-import { ToastHost } from '../components/Toast/ToastHost';
-import { HomeHeader } from '../components/HomeHeader/HomeHeader';
-import { Touchable } from '../components/Touchable/Touchable';
-import { Sidebar } from '../components/Sidebar/Sidebar';
-import { SideDrawer } from '../components/SideDrawer/SideDrawer';
-import { SearchX, SquarePen } from '../components/icons';
+import { ActionsSheet } from '@/components/ActionsSheet/ActionsSheet';
+import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { EmptyState } from '@/components/EmptyState/EmptyState';
+import { FolderDialog } from '@/components/FolderDialog/FolderDialog';
+import { NoteRow } from '@/components/NoteRow/NoteRow';
+import { ToastHost } from '@/components/Toast/ToastHost';
+import { HomeHeader } from '@/components/HomeHeader/HomeHeader';
+import { Touchable } from '@/components/Touchable/Touchable';
+import { Sidebar } from '@/components/Sidebar/Sidebar';
+import { SideDrawer } from '@/components/SideDrawer/SideDrawer';
+import { SearchX, SquarePen } from '@/components/icons';
 import {
   DRAWER_MAX_WIDTH,
   DRAWER_SNAP_MS,
@@ -30,18 +30,18 @@ import {
   SWIPE_AXIS_RATIO,
   SWIPE_OPEN_RATIO,
   SWIPE_OPEN_VELOCITY,
-} from '../components/SideDrawer/constants';
-import { setNotePinned } from '../db/notes';
-import { displayTitle, selectionTitle } from '../utils/format';
-import { afterKeyboardHidden } from '../utils/keyboard';
-import { haptics } from '../utils/haptics';
-import { shareNote, trashWithUndo } from '../utils/noteActions';
-import { useCompactHeader } from '../hooks/useCompactHeader';
-import { useLibrary } from '../hooks/useLibrary';
-import { useLibraryActions } from '../hooks/useLibraryActions';
-import { styles } from '../styles/home.styles';
-import { colors, folderPalette, spacing } from '../utils/theme';
-import type { NoteListItem, Selection } from '../types';
+} from '@/components/SideDrawer/constants';
+import { setNotePinned } from '@/db/notes';
+import { displayTitle, selectionTitle } from '@/utils/format';
+import { afterKeyboardHidden } from '@/utils/keyboard';
+import { haptics } from '@/utils/haptics';
+import { shareNote, trashWithUndo } from '@/utils/noteActions';
+import { useCompactHeader } from '@/hooks/useCompactHeader';
+import { useLibrary } from '@/hooks/useLibrary';
+import { useLibraryActions } from '@/hooks/useLibraryActions';
+import { styles } from '@/styles/home.styles';
+import { colors, folderPalette, spacing } from '@/utils/theme';
+import type { NoteListItem, Selection } from '@/types';
 
 const SWIPE_OPEN_DX = 20;
 

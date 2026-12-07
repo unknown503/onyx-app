@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { Block } from '../utils/blocks';
+import type { Block } from '@/utils/blocks';
 
 const FIRST_BATCH_ROWS = 25;
 const BATCH_ROWS = 40;

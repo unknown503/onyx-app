@@ -1,8 +1,8 @@
 import { Animated, Text, TextInput, View } from 'react-native';
 
-import { colors } from '../../utils/theme';
-import { Touchable } from '../Touchable/Touchable';
-import { Menu, Search, X } from '../icons';
+import { colors } from '@/utils/theme';
+import { Touchable } from '@/components/Touchable/Touchable';
+import { Menu, Search, X } from '@/components/icons';
 import { styles } from './styles';
 
 const KICKER_HEIGHT = 16;

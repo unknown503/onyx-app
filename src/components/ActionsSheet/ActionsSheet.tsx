@@ -11,11 +11,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Folder } from '../../types';
-import { haptics } from '../../utils/haptics';
-import { colors, spacing } from '../../utils/theme';
-import { Touchable } from '../Touchable/Touchable';
-import { ArrowLeft, Check, Folder as FolderIcon, FolderOff, FolderOpen, Pin, Share, Trash } from '../icons';
+import type { Folder } from '@/types';
+import { haptics } from '@/utils/haptics';
+import { colors, spacing } from '@/utils/theme';
+import { Touchable } from '@/components/Touchable/Touchable';
+import { ArrowLeft, Check, Folder as FolderIcon, FolderOff, FolderOpen, Pin, Share, Trash } from '@/components/icons';
 import { styles } from './styles';
 
 export type ActionsSheetProps = {

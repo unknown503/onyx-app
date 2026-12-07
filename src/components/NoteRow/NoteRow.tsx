@@ -1,9 +1,9 @@
 import { Text, View } from 'react-native';
 
-import { displayTitle, formatWhen, previewText } from '../../utils/format';
-import { colors } from '../../utils/theme';
-import type { NoteListItem } from '../../types';
-import { Touchable } from '../Touchable/Touchable';
+import { displayTitle, formatWhen, previewText } from '@/utils/format';
+import { colors } from '@/utils/theme';
+import type { NoteListItem } from '@/types';
+import { Touchable } from '@/components/Touchable/Touchable';
 import { styles } from './styles';
 
 export type NoteRowProps = {

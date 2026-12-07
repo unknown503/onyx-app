@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { DialogModal } from '../DialogModal/DialogModal';
+import { DialogModal } from '@/components/DialogModal/DialogModal';
 import { styles } from './styles';
 
 export type DialogAction = {

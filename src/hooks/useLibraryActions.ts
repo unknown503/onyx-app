@@ -1,9 +1,9 @@
 import { type SQLiteDatabase } from 'expo-sqlite';
 import { useState } from 'react';
 
-import type { DialogAction } from '../components/ConfirmDialog/ConfirmDialog';
-import { createFolder, deleteFolder, isUniqueConstraintError, updateFolder } from '../db/notes';
-import type { Folder, FolderDialogState } from '../types';
+import type { DialogAction } from '@/components/ConfirmDialog/ConfirmDialog';
+import { createFolder, deleteFolder, isUniqueConstraintError, updateFolder } from '@/db/notes';
+import type { Folder, FolderDialogState } from '@/types';
 
 export type ConfirmState = null | {
   title: string;

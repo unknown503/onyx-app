@@ -4,15 +4,15 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
-import { EmptyState } from '../components/EmptyState/EmptyState';
-import { TrashSweep } from '../components/icons';
-import { TRASH_RETENTION_DAYS } from '../utils/constants';
-import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '../db/notes';
-import { displayTitle, previewText, trashCountdown } from '../utils/format';
-import { styles } from '../styles/trash.styles';
-import { spacing } from '../utils/theme';
-import type { NoteListItem } from '../types';
+import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { EmptyState } from '@/components/EmptyState/EmptyState';
+import { TrashSweep } from '@/components/icons';
+import { TRASH_RETENTION_DAYS } from '@/utils/constants';
+import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '@/db/notes';
+import { displayTitle, previewText, trashCountdown } from '@/utils/format';
+import { styles } from '@/styles/trash.styles';
+import { spacing } from '@/utils/theme';
+import type { NoteListItem } from '@/types';
 
 export default function TrashScreen() {
   const db = useSQLiteContext();

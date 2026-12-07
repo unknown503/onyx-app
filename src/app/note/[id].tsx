@@ -14,22 +14,22 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActionsSheet } from '../../components/ActionsSheet/ActionsSheet';
-import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
-import { FormatBar } from '../../components/FormatBar/FormatBar';
-import { NoteBody, type NoteBodyHandle } from '../../components/NoteBody/NoteBody';
-import { NoteToolbar } from '../../components/NoteToolbar/NoteToolbar';
-import { Touchable } from '../../components/Touchable/Touchable';
-import { getNote, listFolders } from '../../db/notes';
-import { useKeyboardOverlap } from '../../hooks/useKeyboardOverlap';
-import { useNoteAutosave } from '../../hooks/useNoteAutosave';
-import { displayTitle, formatWhenLong } from '../../utils/format';
-import { afterKeyboardHidden } from '../../utils/keyboard';
-import { haptics } from '../../utils/haptics';
-import { shareNote } from '../../utils/noteActions';
-import { styles } from '../../styles/note.styles';
-import { colors, spacing } from '../../utils/theme';
-import type { Folder } from '../../types';
+import { ActionsSheet } from '@/components/ActionsSheet/ActionsSheet';
+import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
+import { FormatBar } from '@/components/FormatBar/FormatBar';
+import { NoteBody, type NoteBodyHandle } from '@/components/NoteBody/NoteBody';
+import { NoteToolbar } from '@/components/NoteToolbar/NoteToolbar';
+import { Touchable } from '@/components/Touchable/Touchable';
+import { getNote, listFolders } from '@/db/notes';
+import { useKeyboardOverlap } from '@/hooks/useKeyboardOverlap';
+import { useNoteAutosave } from '@/hooks/useNoteAutosave';
+import { displayTitle, formatWhenLong } from '@/utils/format';
+import { afterKeyboardHidden } from '@/utils/keyboard';
+import { haptics } from '@/utils/haptics';
+import { shareNote } from '@/utils/noteActions';
+import { styles } from '@/styles/note.styles';
+import { colors, spacing } from '@/utils/theme';
+import type { Folder } from '@/types';
 
 const SCROLL_TOP_SCREENS = 0.2;
 const SCROLL_TOP_SIZE = 44;

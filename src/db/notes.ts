@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { MS_PER_DAY, TRASH_RETENTION_DAYS } from '../utils/constants';
-import type { Folder, LibraryCounts, NoteListItem, Selection } from '../types';
+import { MS_PER_DAY, TRASH_RETENTION_DAYS } from '@/utils/constants';
+import type { Folder, LibraryCounts, NoteListItem, Selection } from '@/types';
 import { createId, likeTerm, nowIso } from './ids';
 
 let saveChain: Promise<void> = Promise.resolve();

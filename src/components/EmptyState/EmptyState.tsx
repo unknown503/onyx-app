@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
-import { colors } from '../../utils/theme';
-import { type IconProps } from '../icons';
+import { colors } from '@/utils/theme';
+import { type IconProps } from '@/components/icons';
 import { styles } from './styles';
 
 export type EmptyStateProps = {
