@@ -1,7 +1,15 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, PanResponder, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated,
+  Easing,
+  FlatList,
+  PanResponder,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
@@ -15,6 +23,14 @@ import { Touchable } from '../components/Touchable/Touchable';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { SideDrawer } from '../components/SideDrawer/SideDrawer';
 import { SearchX, SquarePen } from '../components/icons';
+import {
+  DRAWER_MAX_WIDTH,
+  DRAWER_SNAP_MS,
+  DRAWER_WIDTH_RATIO,
+  SWIPE_AXIS_RATIO,
+  SWIPE_OPEN_RATIO,
+  SWIPE_OPEN_VELOCITY,
+} from '../components/SideDrawer/constants';
 import { setNotePinned } from '../db/notes';
 import { displayTitle, selectionTitle } from '../utils/format';
 import { afterKeyboardHidden } from '../utils/keyboard';
@@ -27,12 +43,14 @@ import { styles } from '../styles/home.styles';
 import { colors, folderPalette, spacing } from '../utils/theme';
 import type { NoteListItem, Selection } from '../types';
 
-const SWIPE_OPEN_DX = 60;
-const SWIPE_AXIS_RATIO = 1.5;
+const SWIPE_OPEN_DX = 20;
 
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const drawerWidth = Math.min(Math.round(windowWidth * DRAWER_WIDTH_RATIO), DRAWER_MAX_WIDTH);
+  const [drawerProgress] = useState(() => new Animated.Value(0));
   const { selection, setSelection, query, setQuery, notes, loaded, folders, counts, reload } = useLibrary();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { dialog, setDialog, confirm, setConfirm, runAction, folderActions, saveFolder } =
@@ -53,11 +71,31 @@ export default function HomeScreen() {
         onMoveShouldSetPanResponderCapture: (_, gesture) =>
           gesture.dx > SWIPE_OPEN_DX &&
           Math.abs(gesture.dx) > Math.abs(gesture.dy) * SWIPE_AXIS_RATIO,
-        onPanResponderRelease: () => {
-          setDrawerOpen(true);
+        onPanResponderMove: (_, gesture) => {
+          drawerProgress.setValue(Math.max(0, Math.min(1, gesture.dx / drawerWidth)));
+        },
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dx > drawerWidth * SWIPE_OPEN_RATIO || gesture.vx > SWIPE_OPEN_VELOCITY) {
+            setDrawerOpen(true);
+          } else {
+            Animated.timing(drawerProgress, {
+              toValue: 0,
+              duration: DRAWER_SNAP_MS,
+              easing: Easing.out(Easing.cubic),
+              useNativeDriver: true,
+            }).start();
+          }
+        },
+        onPanResponderTerminate: () => {
+          Animated.timing(drawerProgress, {
+            toValue: 0,
+            duration: DRAWER_SNAP_MS,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }).start();
         },
       }),
-    [],
+    [drawerWidth, drawerProgress],
   );
 
   function openNote(id: string) {
@@ -155,7 +193,12 @@ export default function HomeScreen() {
 
       <ToastHost />
 
-      <SideDrawer open={drawerOpen} onClose={closeDrawer}>
+      <SideDrawer
+        open={drawerOpen}
+        onClose={closeDrawer}
+        progress={drawerProgress}
+        drawerWidth={drawerWidth}
+      >
         <Sidebar
           folders={folders}
           counts={counts}

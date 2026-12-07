@@ -1,20 +1,17 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo } from 'react';
 import {
   Animated,
   BackHandler,
   Easing,
   PanResponder,
   Pressable,
-  useWindowDimensions,
   View,
 } from 'react-native';
 
 import {
   DRAWER_CLOSE_MS,
-  DRAWER_MAX_WIDTH,
   DRAWER_OPEN_MS,
   DRAWER_SNAP_MS,
-  DRAWER_WIDTH_RATIO,
   SWIPE_AXIS_RATIO,
   SWIPE_CLOSE_RATIO,
   SWIPE_CLOSE_VELOCITY,
@@ -25,15 +22,18 @@ import { styles } from './styles';
 export type SideDrawerProps = {
   open: boolean;
   onClose: () => void;
+  progress: Animated.Value;
+  drawerWidth: number;
   children: ReactNode;
 };
 
-export function SideDrawer({ open, onClose, children }: SideDrawerProps) {
-  const { width: windowWidth } = useWindowDimensions();
-  const drawerWidth = Math.min(Math.round(windowWidth * DRAWER_WIDTH_RATIO), DRAWER_MAX_WIDTH);
-
-  const [progress] = useState(() => new Animated.Value(open ? 1 : 0));
-
+export function SideDrawer({
+  open,
+  onClose,
+  progress,
+  drawerWidth,
+  children,
+}: SideDrawerProps) {
   useEffect(() => {
     progress.stopAnimation();
     Animated.timing(progress, {
