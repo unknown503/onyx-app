@@ -4,6 +4,7 @@ const properties = {
   'expo.gif.enabled': 'false',
   'expo.webp.enabled': 'false',
   'expo.useLegacyPackaging': 'false',
+  'android.enableShrinkResourcesInReleaseBuilds': 'true',
   'android.enableBundleCompression': 'true',
   'reactNativeArchitectures': 'arm64-v8a',
 };
