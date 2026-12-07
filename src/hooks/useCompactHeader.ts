@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Animated, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Animated, Easing, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
-const KICKER_MS = 140;
+const KICKER_MS = 280;
 const COMPACT_HIDE_ABOVE = 40;
 const COMPACT_SHOW_BELOW = 8;
 
@@ -19,6 +19,7 @@ export function useCompactHeader() {
     Animated.timing(kicker, {
       toValue: next ? 0 : 1,
       duration: KICKER_MS,
+      easing: Easing.inOut(Easing.cubic),
       useNativeDriver: false,
     }).start();
   }

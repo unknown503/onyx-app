@@ -35,7 +35,7 @@ export function HomeHeader({
         <View style={styles.headingWrap}>
           <Animated.View
             style={{
-              opacity: kicker,
+              opacity: kicker.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 1] }),
               height: kicker.interpolate({ inputRange: [0, 1], outputRange: [0, KICKER_HEIGHT] }),
               overflow: 'hidden',
             }}
