@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, PanResponder, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionsSheet } from '../components/ActionsSheet/ActionsSheet';
@@ -26,6 +26,9 @@ import { styles } from '../styles/home.styles';
 import { colors, folderPalette, spacing } from '../utils/theme';
 import type { NoteListItem, Selection } from '../types';
 
+const SWIPE_OPEN_DX = 60;
+const SWIPE_AXIS_RATIO = 1.5;
+
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
@@ -42,6 +45,19 @@ export default function HomeScreen() {
       ? folders.find((folder) => folder.id === selection.folderId)
       : undefined;
   const heading = selectionTitle(selection, activeFolder?.name);
+
+  const swipeOpen = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, gesture) =>
+          gesture.dx > SWIPE_OPEN_DX &&
+          Math.abs(gesture.dx) > Math.abs(gesture.dy) * SWIPE_AXIS_RATIO,
+        onPanResponderRelease: () => {
+          setDrawerOpen(true);
+        },
+      }),
+    [],
+  );
 
   function openNote(id: string) {
     router.push({ pathname: '/note/[id]', params: { id } });
@@ -73,6 +89,7 @@ export default function HomeScreen() {
           styles.screen,
           { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
         ]}
+        {...swipeOpen.panHandlers}
       >
         <HomeHeader
           heading={heading}
