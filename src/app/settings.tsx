@@ -6,9 +6,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+
 import { ConfirmDialog } from '../components/ConfirmDialog/ConfirmDialog';
 import { Touchable } from '../components/Touchable/Touchable';
+import { Download, Share } from '../components/icons';
 import { backupFileName, createBackup, restoreBackup } from '../db/backup';
 import { emitLibraryChanged } from '../utils/events';
 import { haptics } from '../utils/haptics';
@@ -90,7 +91,7 @@ export default function SettingsScreen() {
       <Text style={styles.section}>Backup</Text>
       <View style={styles.card}>
         <Touchable style={styles.option} onPress={() => void exportNotes()} disabled={busy}>
-          <MaterialIcons name="share" size={20} color={colors.textFaint} />
+          <Share size={20} color={colors.textFaint} />
           <View style={styles.optionBodyWrap}>
             <Text style={styles.optionTitle} numberOfLines={1}>
               Export backup
@@ -102,7 +103,7 @@ export default function SettingsScreen() {
         </Touchable>
         <View style={styles.divider} />
         <Touchable style={styles.option} onPress={() => void importNotes()} disabled={busy}>
-          <MaterialIcons name="download" size={20} color={colors.textFaint} />
+          <Download size={20} color={colors.textFaint} />
           <View style={styles.optionBodyWrap}>
             <Text style={styles.optionTitle} numberOfLines={1}>
               Restore backup

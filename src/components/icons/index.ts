@@ -1,0 +1,18 @@
+export { ArrowLeft } from './ArrowLeft';
+export { Check } from './Check';
+export { Download } from './Download';
+export { Folder } from './Folder';
+export { FolderOff } from './FolderOff';
+export { FolderOpen } from './FolderOpen';
+export { FolderPlus } from './FolderPlus';
+export { Menu } from './Menu';
+export { Pin } from './Pin';
+export { Search } from './Search';
+export { SearchX } from './SearchX';
+export { Settings } from './Settings';
+export { Share } from './Share';
+export { SquarePen } from './SquarePen';
+export { Trash } from './Trash';
+export { TrashSweep } from './TrashSweep';
+export type { IconProps } from './types';
+export { X } from './X';

@@ -2,6 +2,7 @@ import { Animated, Text, TextInput, View } from 'react-native';
 
 import { colors } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
+import { Menu, Search, X } from '../icons';
 import { styles } from './styles';
 
 const KICKER_HEIGHT = 16;
@@ -28,8 +29,8 @@ export function HomeHeader({
   return (
     <>
       <View style={styles.header}>
-        <Touchable style={styles.menu} onPress={onMenu}>
-          <Text style={styles.menuLabel}>Menu</Text>
+        <Touchable style={styles.menu} onPress={onMenu} accessibilityLabel="Open menu">
+          <Menu size={22} color={colors.text} />
         </Touchable>
         <View style={styles.headingWrap}>
           <Animated.View
@@ -50,10 +51,11 @@ export function HomeHeader({
           onPress={onToggleSearch}
           accessibilityLabel={searchOpen ? 'Close search' : 'Search notes'}
         >
-          <View style={styles.searchIcon}>
-            <View style={styles.searchLens} />
-            <View style={styles.searchHandle} />
-          </View>
+          {searchOpen ? (
+            <X size={22} color={colors.text} />
+          ) : (
+            <Search size={22} color={colors.text} />
+          )}
         </Touchable>
       </View>
 

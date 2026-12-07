@@ -14,6 +14,7 @@ import { HomeHeader } from '../components/HomeHeader/HomeHeader';
 import { Touchable } from '../components/Touchable/Touchable';
 import { Sidebar } from '../components/Sidebar/Sidebar';
 import { SideDrawer } from '../components/SideDrawer/SideDrawer';
+import { SearchX, SquarePen } from '../components/icons';
 import { setNotePinned } from '../db/notes';
 import { displayTitle, selectionTitle } from '../utils/format';
 import { afterKeyboardHidden } from '../utils/keyboard';
@@ -127,7 +128,7 @@ export default function HomeScreen() {
           ListEmptyComponent={
             loaded ? (
               <EmptyState
-                icon={query.trim() ? 'search-off' : 'edit-note'}
+                icon={query.trim() ? SearchX : SquarePen}
                 title={query.trim() ? 'Nothing matches' : 'No notes here'}
                 body={
                   query.trim()

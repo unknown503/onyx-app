@@ -1,21 +1,21 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Text, View } from 'react-native';
 
 import { colors } from '../../utils/theme';
+import { type IconProps } from '../icons';
 import { styles } from './styles';
 
 export type EmptyStateProps = {
-  icon: keyof typeof MaterialIcons.glyphMap;
+  icon: (props: IconProps) => React.ReactNode;
   title: string;
   body: string;
 };
 
-export function EmptyState({ icon, title, body }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, body }: EmptyStateProps) {
   return (
     <View style={styles.wrap}>
       <View style={styles.halo}>
         <View style={styles.mark}>
-          <MaterialIcons name={icon} size={36} color={colors.accentSoft} />
+          <Icon size={36} color={colors.accentSoft} />
         </View>
       </View>
       <Text style={styles.title}>{title}</Text>

@@ -1,8 +1,8 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Touchable } from '../Touchable/Touchable';
+import { FolderPlus, Settings } from '../icons';
 import { colors, spacing } from '../../utils/theme';
 import type { Folder, LibraryCounts, Selection } from '../../types';
 import { styles } from './styles';
@@ -55,7 +55,7 @@ export function Sidebar({
           <Text style={styles.brand}>Notes</Text>
         </View>
         <Touchable style={styles.settings} onPress={onOpenSettings} accessibilityLabel="Settings">
-          <Text style={styles.settingsIcon}>⚙</Text>
+          <Settings size={20} color={colors.textDim} />
         </Touchable>
       </View>
 
@@ -83,7 +83,7 @@ export function Sidebar({
             onPress={onCreateFolder}
             accessibilityLabel="New folder"
           >
-            <MaterialCommunityIcons name="folder-plus-outline" size={20} color={colors.textDim} />
+            <FolderPlus size={20} color={colors.textDim} />
           </Touchable>
         </View>
         {folders.length === 0 ? (

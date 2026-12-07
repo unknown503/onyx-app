@@ -9,13 +9,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Folder } from '../../types';
 import { haptics } from '../../utils/haptics';
 import { colors, spacing } from '../../utils/theme';
 import { Touchable } from '../Touchable/Touchable';
+import { ArrowLeft, Check, Folder as FolderIcon, FolderOff, FolderOpen, Pin, Share, Trash } from '../icons';
 import { styles } from './styles';
 
 export type ActionsSheetProps = {
@@ -152,7 +152,7 @@ function SheetContent({
                 onPress={() => setChoosingFolder(false)}
                 accessibilityLabel="Back"
               >
-                <MaterialIcons name="arrow-back" size={22} color={colors.text} />
+                <ArrowLeft size={22} color={colors.text} />
               </Touchable>
             ) : null}
           </View>
@@ -160,10 +160,10 @@ function SheetContent({
         {choosingFolder && folders && onSelectFolder ? (
           <>
             <Touchable style={styles.option} onPress={() => choose(() => onSelectFolder(null))}>
-              <MaterialIcons name="folder-off" size={22} color={colors.textDim} />
+              <FolderOff size={22} color={colors.textDim} />
               <Text style={[styles.label, styles.grow]}>No folder</Text>
               {folderId === null ? (
-                <MaterialIcons name="check" size={22} color={colors.accentSoft} />
+                <Check size={22} color={colors.accentSoft} />
               ) : null}
             </Touchable>
             {folders.map((folder) => (
@@ -172,12 +172,12 @@ function SheetContent({
                 style={styles.option}
                 onPress={() => choose(() => onSelectFolder(folder.id))}
               >
-                <MaterialIcons name="folder" size={22} color={folder.color} />
+                <FolderIcon size={22} color={folder.color} />
                 <Text style={[styles.label, styles.grow]} numberOfLines={1}>
                   {folder.name}
                 </Text>
                 {folderId === folder.id ? (
-                  <MaterialIcons name="check" size={22} color={colors.accentSoft} />
+                  <Check size={22} color={colors.accentSoft} />
                 ) : null}
               </Touchable>
             ))}
@@ -189,8 +189,7 @@ function SheetContent({
               onPress={() => choose(onShare)}
               disabled={!canShare}
             >
-              <MaterialIcons
-                name="share"
+              <Share
                 size={22}
                 color={canShare ? colors.textDim : colors.textFaint}
               />
@@ -201,8 +200,7 @@ function SheetContent({
               onPress={() => choose(onTogglePin)}
               disabled={!canPin}
             >
-              <MaterialIcons
-                name="push-pin"
+              <Pin
                 size={22}
                 color={canPin ? colors.textDim : colors.textFaint}
               />
@@ -212,7 +210,7 @@ function SheetContent({
             </Touchable>
             {folders && onSelectFolder ? (
               <Touchable style={styles.option} onPress={() => setChoosingFolder(true)}>
-                <MaterialIcons name="folder-open" size={22} color={colors.textDim} />
+                <FolderOpen size={22} color={colors.textDim} />
                 <Text style={[styles.label, styles.grow]}>Folder</Text>
                 <Text style={styles.sub} numberOfLines={1}>
                   {folders.find((folder) => folder.id === folderId)?.name ?? 'None'}
@@ -220,7 +218,7 @@ function SheetContent({
               </Touchable>
             ) : null}
             <Touchable style={styles.option} onPress={() => choose(onTrash)}>
-              <MaterialIcons name="delete" size={22} color={colors.danger} />
+              <Trash size={22} color={colors.danger} />
               <Text style={[styles.label, styles.danger]}>Move to trash</Text>
             </Touchable>
           </>
