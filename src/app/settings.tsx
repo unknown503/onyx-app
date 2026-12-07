@@ -115,6 +115,21 @@ export default function SettingsScreen() {
         </Touchable>
       </View>
 
+      <Text style={styles.section}>Sharing</Text>
+      <View style={styles.card}>
+        <Touchable style={styles.option} onPress={() => router.push('/share')}>
+          <Share size={20} color={colors.textFaint} />
+          <View style={styles.optionBodyWrap}>
+            <Text style={styles.optionTitle} numberOfLines={1}>
+              Share over LAN
+            </Text>
+            <Text style={styles.optionBody} numberOfLines={1}>
+              Open notes from a browser on the same Wi-Fi
+            </Text>
+          </View>
+        </Touchable>
+      </View>
+
       <ConfirmDialog
         visible={message !== null}
         title={message?.title ?? ''}
