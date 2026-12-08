@@ -1,9 +1,9 @@
 import * as Network from 'expo-network';
 import TcpSocket from 'react-native-tcp-socket';
 
+export const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const PORTS = [8080, 8081, 8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089];
 const MAX_HEADER_BYTES = 16 * 1024;
-export const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const SOCKET_TIMEOUT_MS = 15000;
 
 export type HttpRequest = {

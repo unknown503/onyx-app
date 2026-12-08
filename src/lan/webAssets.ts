@@ -1,6 +1,3 @@
-// Browser UI served by the LAN server. Inlined as strings because React Native cannot read
-// bundled html/css/js files at runtime. The client JS avoids backticks and `${` on purpose.
-
 export const indexHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>

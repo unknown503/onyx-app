@@ -2,7 +2,6 @@ import { getRandomBytes } from 'expo-crypto';
 
 const PIN_DIGITS = 4;
 const PIN_SPACE = 10 ** PIN_DIGITS;
-// Largest multiple of PIN_SPACE below 2^32: values at or above it are redrawn to avoid modulo bias.
 const PIN_LIMIT = Math.floor(0x100000000 / PIN_SPACE) * PIN_SPACE;
 const MAX_FAILURES = 5;
 const LOCKOUT_MS = 60_000;
