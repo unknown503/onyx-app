@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   toolButton: {
-    paddingHorizontal: 11,
+    paddingHorizontal: 8,
     paddingVertical: 7,
     borderRadius: 8,
     backgroundColor: colors.surface,

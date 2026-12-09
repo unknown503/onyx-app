@@ -46,7 +46,7 @@ export default function NoteScreen() {
 
   const [ready, setReady] = useState(false);
   const [transitionDone, setTransitionDone] = useState(false);
-  const bodyShown = ready && transitionDone;
+  const bodyShown = ready && (isNew || transitionDone);
   const [missing, setMissing] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -90,9 +90,7 @@ export default function NoteScreen() {
     let cancelled = false;
     void (async () => {
       const folderRows = await listFolders(db);
-      if (cancelled) {
-        return;
-      }
+      if (cancelled) return;
       setFolders(folderRows);
       if (!isNew) {
         const note = await getNote(db, params.id);
@@ -243,9 +241,6 @@ export default function NoteScreen() {
               editable={ready}
             />
 
-            {!bodyShown && !missing ? (
-              <ActivityIndicator color={colors.textFaint} style={styles.loading} />
-            ) : null}
             {bodyShown ? (
               <NoteBody
                 ref={bodyRef}
@@ -273,6 +268,11 @@ export default function NoteScreen() {
             />
           )}
         </KeyboardAvoidingView>
+        {!bodyShown && !missing ? (
+          <View style={styles.loading} pointerEvents="none">
+            <ActivityIndicator color={colors.textFaint} />
+          </View>
+        ) : null}
         {showScrollTop ? (
           <Touchable
             style={[

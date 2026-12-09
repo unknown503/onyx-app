@@ -55,7 +55,9 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   loading: {
-    marginTop: spacing.xl,
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   missing: {
     color: colors.text,
