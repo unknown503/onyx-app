@@ -12,6 +12,13 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: spacing.xs,
   },
+  cardSelect: {
+    borderWidth: 2,
+    borderColor: '#4A4A55',
+  },
+  cardSelected: {
+    borderColor: colors.accent,
+  },
   pressed: {
     opacity: 0.78,
   },

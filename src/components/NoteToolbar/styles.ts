@@ -18,26 +18,6 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  dotsButton: {
-    paddingHorizontal: 13,
-  },
-  dots: {
-    gap: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 18,
-  },
-  dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.textDim,
-  },
-  backLabel: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '600',
-  },
   titleSlot: {
     flex: 1,
     justifyContent: 'center',

@@ -10,13 +10,15 @@ export type NoteRowProps = {
   note: NoteListItem;
   onPress: () => void;
   onLongPress?: () => void;
+  selectMode?: boolean;
+  selected?: boolean;
 };
 
-export function NoteRow({ note, onPress, onLongPress }: NoteRowProps) {
+export function NoteRow({ note, onPress, onLongPress, selectMode = false, selected = false }: NoteRowProps) {
   const tint = note.folderColor ?? colors.line;
 
   return (
-    <Touchable onPress={onPress} onLongPress={onLongPress} style={styles.card}>
+    <Touchable onPress={onPress} onLongPress={onLongPress} style={[styles.card, selectMode && styles.cardSelect, selected && styles.cardSelected]}>
       <View style={[styles.stripe, { backgroundColor: tint }]} />
       <View style={styles.body}>
         <View style={styles.titleRow}>

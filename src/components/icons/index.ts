@@ -1,11 +1,13 @@
 export { ArrowLeft } from './ArrowLeft';
 export { Check } from './Check';
+export { CopyCheck } from './CopyCheck';
 export { Download } from './Download';
 export { Folder } from './Folder';
 export { FolderOff } from './FolderOff';
 export { FolderOpen } from './FolderOpen';
 export { FolderPlus } from './FolderPlus';
 export { Menu } from './Menu';
+export { MoreVertical } from './MoreVertical';
 export { Pin } from './Pin';
 export { Search } from './Search';
 export { SearchX } from './SearchX';

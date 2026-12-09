@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: 4,
@@ -42,6 +42,9 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  toggleOn: {
+    backgroundColor: colors.accent,
   },
   searchWrap: {
     paddingHorizontal: spacing.md,

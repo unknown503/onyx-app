@@ -22,6 +22,23 @@ export async function trashWithUndo(db: SQLiteDatabase, id: string): Promise<voi
   });
 }
 
+export async function trashManyWithUndo(db: SQLiteDatabase, ids: string[]): Promise<void> {
+  for (const id of ids) {
+    await trashNote(db, id);
+  }
+  emitLibraryChanged();
+  showToast({
+    message: ids.length === 1 ? 'Note moved to trash' : `${ids.length} notes moved to trash`,
+    actionLabel: 'Undo',
+    onAction: () => {
+      void Promise.all(ids.map((id) => restoreNote(db, id))).then(() => {
+        haptics.success();
+        emitLibraryChanged();
+      });
+    },
+  });
+}
+
 export async function shareNote(title: string, body: string): Promise<void> {
   const heading = title.trim();
   const text = [heading ? `# ${heading}` : '', body.trim()].filter(Boolean).join('\n\n');

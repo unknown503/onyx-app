@@ -22,7 +22,7 @@ import { HomeHeader } from '@/components/HomeHeader/HomeHeader';
 import { Touchable } from '@/components/Touchable/Touchable';
 import { Sidebar } from '@/components/Sidebar/Sidebar';
 import { SideDrawer } from '@/components/SideDrawer/SideDrawer';
-import { SearchX, SquarePen } from '@/components/icons';
+import { SearchX, SquarePen, Trash } from '@/components/icons';
 import {
   DRAWER_MAX_WIDTH,
   DRAWER_SNAP_MS,
@@ -35,7 +35,7 @@ import { setNotePinned } from '@/db/notes';
 import { displayTitle, selectionTitle } from '@/utils/format';
 import { afterKeyboardHidden } from '@/utils/keyboard';
 import { haptics } from '@/utils/haptics';
-import { shareNote, trashWithUndo } from '@/utils/noteActions';
+import { shareNote, trashManyWithUndo, trashWithUndo } from '@/utils/noteActions';
 import { useCompactHeader } from '@/hooks/useCompactHeader';
 import { useLibrary } from '@/hooks/useLibrary';
 import { useLibraryActions } from '@/hooks/useLibraryActions';
@@ -58,6 +58,9 @@ export default function HomeScreen() {
   const [searchOpen, setSearchOpen] = useState(false);
   const { kicker, onScroll } = useCompactHeader();
   const [sheetNote, setSheetNote] = useState<NoteListItem | null>(null);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const selectedNotes = notes.filter((note) => selectedIds.includes(note.id));
 
   const activeFolder =
     selection.type === 'folder'
@@ -111,7 +114,28 @@ export default function HomeScreen() {
     });
   }
 
+  function toggleSelectMode() {
+    setSelectMode(!selectMode);
+    setSelectedIds([]);
+  }
+
+  function toggleSelected(id: string) {
+    haptics.tap();
+    setSelectedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  }
+
+  function trashSelected() {
+    const ids = selectedNotes.map((note) => note.id);
+    setSelectMode(false);
+    setSelectedIds([]);
+    if (ids.length > 0) {
+      void runAction(() => trashManyWithUndo(db, ids));
+    }
+  }
+
   function choose(next: Selection) {
+    setSelectMode(false);
+    setSelectedIds([]);
     setSelection(next);
     setQuery('');
     setDrawerOpen(false);
@@ -131,7 +155,9 @@ export default function HomeScreen() {
         {...swipeOpen.panHandlers}
       >
         <HomeHeader
-          heading={heading}
+          heading={selectMode ? `${selectedNotes.length} selected` : heading}
+          selectMode={selectMode}
+          onToggleSelect={toggleSelectMode}
           kicker={kicker}
           searchOpen={searchOpen}
           query={query}
@@ -156,8 +182,11 @@ export default function HomeScreen() {
           renderItem={({ item }) => (
             <NoteRow
               note={item}
-              onPress={() => openNote(item.id)}
+              selectMode={selectMode}
+              selected={selectedIds.includes(item.id)}
+              onPress={() => (selectMode ? toggleSelected(item.id) : openNote(item.id))}
               onLongPress={() => {
+                if (selectMode) return;
                 haptics.tap();
                 afterKeyboardHidden(() => setSheetNote(item));
               }}
@@ -180,15 +209,27 @@ export default function HomeScreen() {
           }
         />
 
-        <Touchable
-          style={[styles.fab, { bottom: spacing.lg + insets.bottom }]}
-          onPress={createNote}
-        >
-          <View style={styles.fabPlus}>
-            <View style={styles.fabPlusHorizontal} />
-            <View style={styles.fabPlusVertical} />
-          </View>
-        </Touchable>
+        {selectMode ? (
+          selectedNotes.length > 0 ? (
+            <Touchable
+              style={[styles.fab, styles.fabDanger, { bottom: spacing.lg + insets.bottom }]}
+              onPress={trashSelected}
+              accessibilityLabel="Move selected notes to trash"
+            >
+              <Trash size={24} color={colors.onFilled} />
+            </Touchable>
+          ) : null
+        ) : (
+          <Touchable
+            style={[styles.fab, { bottom: spacing.lg + insets.bottom }]}
+            onPress={createNote}
+          >
+            <View style={styles.fabPlus}>
+              <View style={styles.fabPlusHorizontal} />
+              <View style={styles.fabPlusVertical} />
+            </View>
+          </Touchable>
+        )}
       </View>
 
       <ToastHost />

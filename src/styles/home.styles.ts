@@ -42,6 +42,9 @@ export const styles = StyleSheet.create({
       },
     }),
   },
+  fabDanger: {
+    backgroundColor: colors.danger,
+  },
   fabPlus: {
     width: 24,
     height: 24,

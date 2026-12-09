@@ -2,7 +2,7 @@ import { Animated, Text, TextInput, View } from 'react-native';
 
 import { colors } from '@/utils/theme';
 import { Touchable } from '@/components/Touchable/Touchable';
-import { Menu, Search, X } from '@/components/icons';
+import { CopyCheck, Menu, Search, X } from '@/components/icons';
 import { styles } from './styles';
 
 const KICKER_HEIGHT = 16;
@@ -12,6 +12,8 @@ export type HomeHeaderProps = {
   kicker: Animated.Value;
   searchOpen: boolean;
   query: string;
+  selectMode: boolean;
+  onToggleSelect: () => void;
   onMenu: () => void;
   onToggleSearch: () => void;
   onQueryChange: (query: string) => void;
@@ -22,6 +24,8 @@ export function HomeHeader({
   kicker,
   searchOpen,
   query,
+  selectMode,
+  onToggleSelect,
   onMenu,
   onToggleSearch,
   onQueryChange,
@@ -46,6 +50,13 @@ export function HomeHeader({
             {heading}
           </Text>
         </View>
+        <Touchable
+          style={[styles.searchToggle, selectMode && styles.toggleOn]}
+          onPress={onToggleSelect}
+          accessibilityLabel={selectMode ? 'Cancel selection' : 'Select notes'}
+        >
+          <CopyCheck size={22} color={selectMode ? colors.onFilled : colors.text} />
+        </Touchable>
         <Touchable
           style={styles.searchToggle}
           onPress={onToggleSearch}
