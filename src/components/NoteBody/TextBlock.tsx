@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import {
   EnrichedMarkdownTextInput,
   type EnrichedMarkdownTextInputInstance,
+  type HeadingLevel,
 } from 'react-native-enriched-markdown';
 
 import type { LineSelection } from '@/utils/blockOps';
@@ -23,6 +24,26 @@ export type TextBlockProps = {
   onBackspaceStart: (id: string) => void;
 };
 
+const CARET_SETTLE_MS = 100;
+const MAX_LOAD_FRAMES = 10;
+
+// The Android parser re-inserts blank lines around headings it loads, so
+// headings are loaded as plain lines and styled afterwards.
+function planLoad(markdown: string): { text: string; headings: { line: number; level: HeadingLevel }[] } {
+  const headings: { line: number; level: HeadingLevel }[] = [];
+  const text = markdown
+    .split('\n')
+    .map((line, index) => {
+      const match = /^(#{1,6}) (.+)$/.exec(line);
+      if (!match) return line;
+      headings.push({ line: index, level: match[1].length as HeadingLevel });
+      return match[2];
+    })
+    .join('\n');
+  return { text, headings };
+}
+const BURST_MS = 150;
+
 export const TextBlock = memo(function TextBlock({
   block,
   isLast,
@@ -36,31 +57,80 @@ export const TextBlock = memo(function TextBlock({
   onBackspaceStart,
 }: TextBlockProps) {
   const inputRef = useRef<EnrichedMarkdownTextInputInstance | null>(null);
-  const [initialText] = useState(block.text);
+  const [load] = useState(() => planLoad(block.text));
   const plainRef = useRef(block.text);
   const markdownRef = useRef(block.text);
   const caretRef = useRef({ start: 0, end: 0 });
+  const fixingRef = useRef(false);
+  const loadingRef = useRef(load.headings.length > 0);
+  const burstBaseRef = useRef(block.text);
+  const lastChangeRef = useRef(0);
+  const lastRectRef = useRef<{ y: number; height: number } | null>(null);
 
   function handleMarkdown(markdown: string) {
     const previous = markdownRef.current;
+    const now = Date.now();
+    if (now - lastChangeRef.current > BURST_MS) {
+      burstBaseRef.current = previous;
+    }
+    lastChangeRef.current = now;
     markdownRef.current = markdown;
+    if (loadingRef.current) return;
     onChange(block.id, markdown);
-    const moved = moveHeadingDown(previous, markdown);
-    if (!moved) return;
-    requestAnimationFrame(() => {
-      const plainLines = plainRef.current.split('\n');
-      const caret = plainLines.slice(0, moved.line).reduce((sum, line) => sum + line.length + 1, 0);
-      markdownRef.current = moved.markdown;
-      inputRef.current?.setValue(moved.markdown);
-      onChange(block.id, moved.markdown);
-      requestAnimationFrame(() => inputRef.current?.setSelection(caret, caret));
-    });
+    const moved =
+      moveHeadingDown(burstBaseRef.current, markdown) ?? moveHeadingDown(previous, markdown);
+    if (!moved || fixingRef.current) return;
+    const plainLines = plainRef.current.split('\n');
+    const emptyLineStart = plainLines
+      .slice(0, moved.line - 1)
+      .reduce((sum, line) => sum + line.length + 1, 0);
+    const input = inputRef.current;
+    if (!input) return;
+    fixingRef.current = true;
+    input.setSelection(emptyLineStart, emptyLineStart);
+    input.toggleHeading(moved.level as HeadingLevel);
+    input.setSelection(emptyLineStart + 1, emptyLineStart + 1);
+    input.toggleHeading(moved.level as HeadingLevel);
+    setTimeout(() => {
+      fixingRef.current = false;
+      if (lastRectRef.current) reportCaret(lastRectRef.current);
+    }, CARET_SETTLE_MS);
+  }
+
+  function reportCaret(rect: { y: number; height: number }) {
+    inputRef.current?.measureInWindow((_x, y) => onCaret(y + rect.y, rect.height));
   }
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => inputRef.current?.setValue(initialText));
+    let frame = requestAnimationFrame(() => {
+      inputRef.current?.setValue(load.text);
+      if (load.headings.length === 0) return;
+      let attempts = 0;
+      const applyHeadings = () => {
+        const input = inputRef.current;
+        const plainLines = plainRef.current.split('\n');
+        if (plainLines.length !== load.text.split('\n').length && attempts++ < MAX_LOAD_FRAMES) {
+          frame = requestAnimationFrame(applyHeadings);
+          return;
+        }
+        if (input) {
+          for (const { line, level } of load.headings) {
+            const offset = plainLines
+              .slice(0, line)
+              .reduce((sum, text) => sum + text.length + 1, 0);
+            input.setSelection(offset, offset);
+            input.toggleHeading(level);
+          }
+          input.setSelection(0, 0);
+        }
+        setTimeout(() => {
+          loadingRef.current = false;
+        }, CARET_SETTLE_MS);
+      };
+      frame = requestAnimationFrame(applyHeadings);
+    });
     return () => cancelAnimationFrame(frame);
-  }, [initialText]);
+  }, [load]);
 
   useEffect(() => {
     register(block.id, inputRef.current);
@@ -70,14 +140,15 @@ export const TextBlock = memo(function TextBlock({
   return (
     <EnrichedMarkdownTextInput
       ref={inputRef}
-      defaultValue={block.text}
+      defaultValue={load.text}
       onChangeText={(text) => {
         plainRef.current = text;
         onPlainLength(block.id, text.length);
       }}
       onChangeMarkdown={handleMarkdown}
       onCaretRectChange={(rect) => {
-        inputRef.current?.measureInWindow((_x, y) => onCaret(y + rect.y, rect.height));
+        lastRectRef.current = rect;
+        if (!fixingRef.current && !loadingRef.current) reportCaret(rect);
       }}
       onKeyPress={(event) => {
         const { start, end } = caretRef.current;

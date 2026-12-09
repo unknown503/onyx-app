@@ -4,7 +4,7 @@ const EMPTY_HEADING_LINE = /^(?:#{1,6})?\s*$/;
 export function moveHeadingDown(
   previous: string,
   next: string,
-): { markdown: string; line: number } | null {
+): { markdown: string; line: number; level: number } | null {
   const before = previous.split('\n');
   const after = next.split('\n');
   if (after.length !== before.length + 1) {
@@ -23,5 +23,5 @@ export function moveHeadingDown(
     return null;
   }
   const lines = [...after.slice(0, line), '', `${heading[1]} ${heading[2]}`, ...tail];
-  return { markdown: lines.join('\n'), line: line + 1 };
+  return { markdown: lines.join('\n'), line: line + 1, level: heading[1].length };
 }
