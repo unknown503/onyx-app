@@ -39,6 +39,10 @@ import { TextBlock } from './TextBlock';
 
 const KEYBOARD_RESTORE_MS = 150;
 
+function hasText(block: Block | undefined): boolean {
+  return block?.type === 'text' && block.text.trim() !== '';
+}
+
 export type NoteBodyHandle = {
   format: (run: (input: EnrichedMarkdownTextInputInstance) => void) => void;
   addTask: () => void;
@@ -283,8 +287,13 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
           );
         }
         const visibleItems = block.items.slice(0, remainingRows);
+        const hasTextBefore = hasText(blocks[blockIndex - 1]);
+        const hasTextAfter = hasText(blocks[blockIndex + 1]);
         return (
-          <View key={block.id}>
+          <View
+            key={block.id}
+            style={[hasTextBefore && styles.taskGapBefore, hasTextAfter && styles.taskGapAfter]}
+          >
             {visibleItems.map((item) => (
               <TaskRow
                 key={item.id}

@@ -25,6 +25,22 @@ export function normalizeBlocks(blocks: Block[]): Block[] {
   return result[result.length - 1].type === 'task' ? [...result, newTextBlock()] : result;
 }
 
+function trimAroundTasks(blocks: Block[]): Block[] {
+  return blocks.map((block, index) => {
+    if (block.type !== 'text') {
+      return block;
+    }
+    let text = block.text;
+    if (blocks[index - 1]?.type === 'task') {
+      text = text.replace(/^\n+/, '');
+    }
+    if (blocks[index + 1]?.type === 'task') {
+      text = text.replace(/\n+$/, '');
+    }
+    return text === block.text ? block : { ...block, text };
+  });
+}
+
 export function parseBlocks(markdown: string): Block[] {
   const blocks: Block[] = [];
   let textLines: string[] = [];
@@ -56,23 +72,30 @@ export function parseBlocks(markdown: string): Block[] {
     }
   }
   flushText();
-  return normalizeBlocks(blocks);
+  return normalizeBlocks(trimAroundTasks(blocks));
 }
 
 export function serializeBlocks(blocks: Block[]): string {
-  const parts: string[] = [];
-  for (const block of blocks) {
-    if (block.type === 'text') {
-      if (block.text.length > 0) {
-        parts.push(block.text);
-      }
+  const trimmed = blocks.some((block) => block.type === 'task')
+    ? trimAroundTasks(blocks.filter((block) => block.type === 'task' || block.text.trim() !== ''))
+    : blocks;
+  let result = '';
+  let previous: Block | undefined;
+  for (const block of trimmed) {
+    const part =
+      block.type === 'text'
+        ? block.text
+        : block.items.map((item) => `- [${item.checked ? 'x' : ' '}] ${item.text}`).join('\n');
+    if (part.length === 0) {
       continue;
     }
-    for (const item of block.items) {
-      parts.push(`- [${item.checked ? 'x' : ' '}] ${item.text}`);
+    if (previous) {
+      result += previous.type !== block.type ? '\n\n' : '\n';
     }
+    result += part;
+    previous = block;
   }
-  return parts.join('\n');
+  return result;
 }
 
 export function approxPlainLength(markdown: string): number {

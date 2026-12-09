@@ -92,8 +92,8 @@ export function convertLinesToTasks(
     }
     items.push(newTaskItem());
   }
-  const before = lines.slice(0, startLine).join('\n');
-  const after = lines.slice(endLine + 1).join('\n');
+  const before = lines.slice(0, startLine).join('\n').replace(/\n+$/, '');
+  const after = lines.slice(endLine + 1).join('\n').replace(/^\n+/, '');
   const taskBlock: Block = { id: `${items[0].id}-block`, type: 'task', items };
   const replacement: Block[] = [
     ...(before ? [newTextBlock(before)] : []),

@@ -19,6 +19,12 @@ export const styles = StyleSheet.create({
   textMiddle: {
     minHeight: 32,
   },
+  taskGapBefore: {
+    marginTop: 24,
+  },
+  taskGapAfter: {
+    marginBottom: 24,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
