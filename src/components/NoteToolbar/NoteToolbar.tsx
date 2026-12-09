@@ -2,6 +2,8 @@ import { Animated, Text, View } from 'react-native';
 
 import type { NoteSaveStatus } from '@/types';
 import { Touchable } from '@/components/Touchable/Touchable';
+import { ArrowLeft, MoreVertical } from '@/components/icons';
+import { colors } from '@/utils/theme';
 import { styles } from './styles';
 
 const TITLE_FADE_START = 20;
@@ -29,8 +31,8 @@ export function NoteToolbar({ title, status, scrollY, onBack, onMore }: NoteTool
 
   return (
     <View style={styles.toolbar}>
-      <Touchable onPress={onBack} style={styles.toolButton}>
-        <Text style={styles.backLabel}>Back</Text>
+      <Touchable onPress={onBack} style={styles.toolButton} accessibilityLabel="Back">
+        <ArrowLeft size={18} color={colors.text} />
       </Touchable>
       <View style={styles.titleSlot}>
         {title.trim() ? (
@@ -48,14 +50,10 @@ export function NoteToolbar({ title, status, scrollY, onBack, onMore }: NoteTool
       <Text style={[styles.status, status === 'Failed' && styles.statusFailed]}>{status}</Text>
       <Touchable
         onPress={onMore}
-        style={[styles.toolButton, styles.dotsButton]}
+        style={styles.toolButton}
         accessibilityLabel="More actions"
       >
-        <View style={styles.dots}>
-          <View style={styles.dot} />
-          <View style={styles.dot} />
-          <View style={styles.dot} />
-        </View>
+        <MoreVertical size={18} color={colors.text} />
       </Touchable>
     </View>
   );
