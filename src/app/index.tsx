@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  BackHandler,
   Easing,
   FlatList,
   PanResponder,
@@ -144,6 +145,17 @@ export default function HomeScreen() {
   function closeDrawer() {
     setDrawerOpen(false);
   }
+
+  
+  useEffect(() => {
+    if (!selectMode) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSelectMode(false);
+      setSelectedIds([]);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [selectMode]);
 
   return (
     <View style={styles.root}>
