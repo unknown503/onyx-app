@@ -4,15 +4,18 @@ import * as Network from 'expo-network';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Text, View } from 'react-native';
+import { Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ArrowLeft } from '@/components/icons/ArrowLeft';
+import { Check } from '@/components/icons/Check';
+import { Copy } from '@/components/icons/Copy';
+import { Share as ShareIcon } from '@/components/icons/Share';
 import { Touchable } from '@/components/Touchable/Touchable';
 import { sessionCount } from '@/lan/auth';
 import { startSharing, stopSharing, type SharingInfo } from '@/lan/sharing';
-import { haptics } from '@/utils/haptics';
 import { styles } from '@/styles/share.styles';
-import { ArrowLeft } from '@/components/icons/ArrowLeft';
+import { haptics } from '@/utils/haptics';
 import { colors } from '@/utils/theme';
 
 type Copied = 'address' | 'pin' | null;
@@ -59,23 +62,6 @@ export default function ShareScreen() {
     await start();
   }
 
-  // Sharing is foreground-only: stop when leaving the screen or backgrounding the app.
-  useEffect(() => {
-    const appState = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && infoRef.current) {
-        void stop('Sharing stopped because Onyx went to the background.');
-      }
-    });
-    return () => {
-      appState.remove();
-      if (infoRef.current) {
-        infoRef.current = null;
-        deactivateKeepAwake();
-        void stopSharing();
-      }
-    };
-  }, [stop]);
-
   useEffect(() => {
     if (!info) {
       return;
@@ -99,6 +85,14 @@ export default function ShareScreen() {
     haptics.tap();
     setCopied(kind);
     setTimeout(() => setCopied((current) => (current === kind ? null : current)), 1500);
+  }
+
+  async function shareAddress() {
+    try {
+      await Share.share({ message: address });
+    } catch {
+      // ignore
+    }
   }
 
   const address = info ? `http://${info.ip}:${info.port}` : '';
@@ -126,7 +120,14 @@ export default function ShareScreen() {
                 {address}
               </Text>
               <Touchable style={styles.copy} onPress={() => void copy('address', address)}>
-                <Text style={styles.copyLabel}>{copied === 'address' ? 'Copied' : 'Copy'}</Text>
+                {copied === 'address' ? (
+                  <Check size={16} color={colors.text} />
+                ) : (
+                  <Copy size={16} color={colors.textDim} />
+                )}
+              </Touchable>
+              <Touchable style={styles.copy} onPress={() => void shareAddress()}>
+                <ShareIcon size={16} color={colors.textDim} />
               </Touchable>
             </View>
           </View>
@@ -138,7 +139,11 @@ export default function ShareScreen() {
                 {info.pin}
               </Text>
               <Touchable style={styles.copy} onPress={() => void copy('pin', info.pin)}>
-                <Text style={styles.copyLabel}>{copied === 'pin' ? 'Copied' : 'Copy'}</Text>
+                {copied === 'pin' ? (
+                  <Check size={16} color={colors.text} />
+                ) : (
+                  <Copy size={16} color={colors.textDim} />
+                )}
               </Touchable>
             </View>
           </View>

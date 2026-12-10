@@ -1,4 +1,5 @@
 export { ArrowLeft } from './ArrowLeft';
+export { Copy } from './Copy';
 export { Check } from './Check';
 export { CopyCheck } from './CopyCheck';
 export { Download } from './Download';
