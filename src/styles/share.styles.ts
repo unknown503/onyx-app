@@ -25,16 +25,14 @@ export const styles = StyleSheet.create({
   },
   heading: {
     color: colors.text,
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '600',
-    marginTop: spacing.md,
-    marginBottom: spacing.xs,
   },
   intro: {
     color: colors.textDim,
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: spacing.md,
+    marginVertical: spacing.md,
   },
   section: {
     color: colors.textFaint,

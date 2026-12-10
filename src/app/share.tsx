@@ -109,9 +109,8 @@ export default function ShareScreen() {
         <Touchable onPress={() => router.back()} style={styles.back}>
           <ArrowLeft size={18} color={colors.text} />
         </Touchable>
+        <Text style={styles.heading}>Share over LAN</Text>
       </View>
-
-      <Text style={styles.heading}>Share over LAN</Text>
       <Text style={styles.intro}>
         Open your notes from a browser on the same Wi-Fi. Sharing stops when you leave this screen.
       </Text>

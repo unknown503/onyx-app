@@ -84,9 +84,8 @@ export default function SettingsScreen() {
         <Touchable onPress={() => router.back()} style={styles.back}>
           <ArrowLeft size={18} color={colors.text} />
         </Touchable>
+        <Text style={styles.heading}>Settings</Text>
       </View>
-
-      <Text style={styles.heading}>Settings</Text>
 
       <Text style={styles.section}>Backup</Text>
       <View style={styles.card}>

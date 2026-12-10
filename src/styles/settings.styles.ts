@@ -25,10 +25,8 @@ export const styles = StyleSheet.create({
   },
   heading: {
     color: colors.text,
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '600',
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
   },
   section: {
     color: colors.textFaint,

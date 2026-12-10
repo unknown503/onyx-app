@@ -51,7 +51,6 @@ export default function TrashScreen() {
           <ArrowLeft size={18} color={colors.text} />
         </Touchable>
         <View>
-          <Text style={styles.kicker}>Vault</Text>
           <Text style={styles.heading}>Trash</Text>
         </View>
       </View>
