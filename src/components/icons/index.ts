@@ -14,6 +14,7 @@ export { SearchX } from './SearchX';
 export { Settings } from './Settings';
 export { Share } from './Share';
 export { SquarePen } from './SquarePen';
+export { Undo } from './Undo';
 export { Trash } from './Trash';
 export { TrashSweep } from './TrashSweep';
 export type { IconProps } from './types';

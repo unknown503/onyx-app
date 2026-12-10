@@ -1,18 +1,19 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
-import { TrashSweep } from '@/components/icons';
-import { TRASH_RETENTION_DAYS } from '@/utils/constants';
+import { Trash, TrashSweep, Undo } from '@/components/icons';
+import { Touchable } from '@/components/Touchable/Touchable';
 import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '@/db/notes';
-import { displayTitle, previewText, trashCountdown } from '@/utils/format';
 import { styles } from '@/styles/trash.styles';
-import { spacing } from '@/utils/theme';
 import type { NoteListItem } from '@/types';
+import { TRASH_RETENTION_DAYS } from '@/utils/constants';
+import { displayTitle, previewText, trashCountdown } from '@/utils/format';
+import { colors, spacing } from '@/utils/theme';
 
 export default function TrashScreen() {
   const db = useSQLiteContext();
@@ -46,9 +47,9 @@ export default function TrashScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.back}>
+        <Touchable onPress={() => router.back()} style={styles.back}>
           <Text style={styles.backLabel}>Back</Text>
-        </Pressable>
+        </Touchable>
         <View>
           <Text style={styles.kicker}>Vault</Text>
           <Text style={styles.heading}>Trash</Text>
@@ -60,23 +61,28 @@ export default function TrashScreen() {
         contentContainerStyle={[styles.list, { paddingBottom: spacing.xl + insets.bottom }]}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.title}>{displayTitle(item.title)}</Text>
-            <Text style={styles.preview} numberOfLines={2}>
-              {previewText(item.body)}
-            </Text>
-            <Text style={styles.when}>{item.deletedAt ? trashCountdown(item.deletedAt, TRASH_RETENTION_DAYS) : ''}</Text>
-            <View style={styles.actions}>
-              <Pressable
-                style={styles.restore}
-                onPress={() => {
-                  void restoreNote(db, item.id).then(load);
-                }}
-              >
-                <Text style={styles.restoreLabel}>Restore</Text>
-              </Pressable>
-              <Pressable style={styles.remove} onPress={() => setPendingDelete(item)}>
-                <Text style={styles.removeLabel}>Delete</Text>
-              </Pressable>
+            <View style={styles.cardHeader}>
+              <View style={styles.cardBody}>
+                <Text style={styles.title}>{displayTitle(item.title)}</Text>
+                <Text style={styles.preview} numberOfLines={2}>
+                  {previewText(item.body)}
+                </Text>
+                <Text style={styles.when}>{item.deletedAt ? trashCountdown(item.deletedAt, TRASH_RETENTION_DAYS) : ''}</Text>
+              </View>
+              <View style={styles.actions}>
+                <Touchable
+                  style={styles.restore}
+                  onPress={() => {
+                    void restoreNote(db, item.id).then(load);
+                  }}
+                  accessibilityLabel="Restore"
+                >
+                  <Undo size={18} color={colors.onFilled} />
+                </Touchable>
+                <Touchable style={styles.remove} onPress={() => setPendingDelete(item)} accessibilityLabel="Delete forever">
+                  <Trash size={18} color={colors.danger} />
+                </Touchable>
+              </View>
             </View>
           </View>
         )}

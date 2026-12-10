@@ -51,6 +51,13 @@ export const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.xs,
   },
+  cardHeader: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  cardBody: {
+    flex: 1,
+  },
   title: {
     color: colors.text,
     fontSize: 16,
@@ -67,32 +74,27 @@ export const styles = StyleSheet.create({
     fontSize: 12,
   },
   actions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
+    flexDirection: 'column',
+    gap: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   restore: {
     backgroundColor: colors.accent,
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  restoreLabel: {
-    color: colors.onFilled,
-    fontSize: 13,
-    fontWeight: '700',
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   remove: {
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  removeLabel: {
-    color: colors.danger,
-    fontSize: 13,
-    fontWeight: '600',
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
