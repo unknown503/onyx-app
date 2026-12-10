@@ -7,10 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ArrowLeft } from '@/components/icons/ArrowLeft';
-import { Check } from '@/components/icons/Check';
-import { Copy } from '@/components/icons/Copy';
-import { Share as ShareIcon } from '@/components/icons/Share';
+import { ArrowLeft, Check, Copy, Share as ShareIcon } from '@/components/icons';
 import { Touchable } from '@/components/Touchable/Touchable';
 import { sessionCount } from '@/lan/auth';
 import { startSharing, stopSharing, type SharingInfo } from '@/lan/sharing';
