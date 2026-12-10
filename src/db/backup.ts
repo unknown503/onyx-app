@@ -195,7 +195,7 @@ export async function restoreBackup(db: SQLiteDatabase, json: string): Promise<I
   return summary;
 }
 
-export type ImportConflict = 'skip' | 'copy';
+type ImportConflict = 'skip' | 'copy';
 export type ImportResult = { added: number; skipped: number };
 
 const MAX_IMPORT_NOTES = 500;
@@ -204,8 +204,6 @@ async function noteIdExists(txn: Txn, id: string): Promise<boolean> {
   return (await txn.getFirstAsync('SELECT 1 FROM notes WHERE id = ?', id)) !== null;
 }
 
-// Insert-only: never modifies an existing note. `payload` is either
-// { onConflict, backup } (an Onyx backup object) or { onConflict, notes: [{ title, body }] }.
 export async function importNotes(db: SQLiteDatabase, payload: unknown): Promise<ImportResult> {
   const request = payload as {
     onConflict?: unknown;

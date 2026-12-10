@@ -5,7 +5,7 @@ export type Block =
 
 let counter = 0;
 
-export function newId(): string {
+function newId(): string {
   counter += 1;
   return `b${counter}`;
 }

@@ -12,6 +12,8 @@ import { sessionCount } from '@/lan/auth';
 import { startSharing, stopSharing, type SharingInfo } from '@/lan/sharing';
 import { haptics } from '@/utils/haptics';
 import { styles } from '@/styles/share.styles';
+import { ArrowLeft } from '@/components/icons/ArrowLeft';
+import { colors } from '@/utils/theme';
 
 type Copied = 'address' | 'pin' | null;
 
@@ -105,7 +107,7 @@ export default function ShareScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.toolbar}>
         <Touchable onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backLabel}>Back</Text>
+          <ArrowLeft size={18} color={colors.text} />
         </Touchable>
       </View>
 

@@ -23,11 +23,6 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  backLabel: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '600',
-  },
   heading: {
     color: colors.text,
     fontSize: 24,

@@ -6,7 +6,6 @@ import {
   Animated,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   Text,
   TextInput,
   useWindowDimensions,
@@ -253,7 +252,7 @@ export default function NoteScreen() {
               />
             ) : null}
             {bodyShown ? (
-              <Pressable
+              <Touchable
                 style={{ height: END_SPACER_HEIGHT }}
                 onPress={() => bodyRef.current?.focusEnd()}
                 accessibilityLabel="Go to end of note"

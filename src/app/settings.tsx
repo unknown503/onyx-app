@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { Touchable } from '@/components/Touchable/Touchable';
-import { Download, Share } from '@/components/icons';
+import { ArrowLeft, Download, Share } from '@/components/icons';
 import { backupFileName, createBackup, restoreBackup } from '@/db/backup';
 import { emitLibraryChanged } from '@/utils/events';
 import { haptics } from '@/utils/haptics';
@@ -82,7 +82,7 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.toolbar}>
         <Touchable onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backLabel}>Back</Text>
+          <ArrowLeft size={18} color={colors.text} />
         </Touchable>
       </View>
 

@@ -20,13 +20,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 8,
-  },
-  backLabel: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: '600',
   },
   kicker: {
     color: colors.textFaint,

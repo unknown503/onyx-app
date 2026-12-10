@@ -16,17 +16,12 @@ export const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   back: {
-    paddingHorizontal: 11,
+    paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 8,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-  },
-  backLabel: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '600',
   },
   heading: {
     color: colors.text,

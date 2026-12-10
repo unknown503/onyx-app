@@ -6,7 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
-import { Trash, TrashSweep, Undo } from '@/components/icons';
+import { ArrowLeft, Trash, TrashSweep, Undo } from '@/components/icons';
 import { Touchable } from '@/components/Touchable/Touchable';
 import { deleteNoteForever, listTrash, purgeExpiredTrash, restoreNote } from '@/db/notes';
 import { styles } from '@/styles/trash.styles';
@@ -48,7 +48,7 @@ export default function TrashScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Touchable onPress={() => router.back()} style={styles.back}>
-          <Text style={styles.backLabel}>Back</Text>
+          <ArrowLeft size={18} color={colors.text} />
         </Touchable>
         <View>
           <Text style={styles.kicker}>Vault</Text>
