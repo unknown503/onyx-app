@@ -22,7 +22,7 @@ export const stylesCss = `
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 0; height: 100vh; height: 100dvh;
   display: flex; flex-direction: column; }
 .top { flex: none; }
@@ -35,6 +35,8 @@ h1 { margin: 4px 0 16px; font-size: 28px; }
 input[type="text"], input[type="search"], input[type="password"], input[type="tel"] {
   width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   padding: 10px 12px; outline: none; }
+textarea.compose-body { width: 100%; resize: vertical; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; }
+textarea.compose-body:focus { border-color: var(--accent); }
 input:focus { border-color: var(--accent); }
 .btn { background: var(--surface-alt); border: 1px solid var(--line); border-radius: 10px;
   padding: 9px 14px; cursor: pointer; }
@@ -213,7 +215,7 @@ export const appJs = String.raw`
     var listBox = el('div', { class: 'list pane list-col' });
     var previewBox = el('div', { class: 'pane preview-col' });
     var wrap = el('div', { class: 'wrap' });
-    var importBox = el('div');
+    var composeBox = el('div');
 
     function renderList() {
       listBox.textContent = '';
@@ -256,9 +258,9 @@ export const appJs = String.raw`
 
     search.addEventListener('input', function () { query = search.value; renderList(); });
 
-    var importButton = el('button', { class: 'btn', type: 'button', text: 'Import', onclick: function () {
-      if (importBox.firstChild) { importBox.textContent = ''; return; }
-      importBox.appendChild(buildImportPanel());
+    var newButton = el('button', { class: 'btn', type: 'button', text: 'New note', onclick: function () {
+      if (composeBox.firstChild) { composeBox.textContent = ''; return; }
+      composeBox.appendChild(buildComposePanel(function () { composeBox.textContent = ''; }));
     } });
     var backupButton = el('button', { class: 'btn', type: 'button', text: 'Download backup', onclick: function () {
       api('/api/v1/backup').then(function (res) { return res.text(); }).then(function (text) {
@@ -271,8 +273,8 @@ export const appJs = String.raw`
       el('div', { class: 'top' }, [
         el('div', { class: 'eyebrow', text: 'Onyx · LAN sharing' }),
         el('h1', { text: 'Your notes' }),
-        el('div', { class: 'bar' }, [search, backupButton, importButton, lockButton]),
-        importBox
+        el('div', { class: 'bar' }, [search, backupButton, newButton, lockButton]),
+        composeBox
       ]),
       el('div', { class: 'grid' }, [listBox, previewBox])
     ].forEach(function (child) { wrap.appendChild(child); });
@@ -285,65 +287,36 @@ export const appJs = String.raw`
     refreshView();
   }
 
-  /* ---------- import ---------- */
+  /* ---------- new note ---------- */
 
-  function buildImportPanel() {
-    var files = el('input', { type: 'file', multiple: 'multiple', accept: '.md,.markdown,.txt,.json' });
-    var skip = el('input', { type: 'radio', name: 'conflict', value: 'skip', checked: 'checked' });
-    var copy = el('input', { type: 'radio', name: 'conflict', value: 'copy' });
+  function buildComposePanel(close) {
+    var title = el('input', { type: 'text', class: 'grow', placeholder: 'Title (optional)', maxlength: '200' });
+    var body = el('textarea', { class: 'compose-body', placeholder: 'Write something to share...', rows: '6' });
     var result = el('div', { class: 'note' });
-    var go = el('button', { class: 'btn primary', type: 'button', text: 'Import files' });
-
-    function send(payload) {
-      return api('/api/v1/import', { method: 'POST', body: JSON.stringify(payload) }).then(function (res) {
-        return res.json().then(function (data) {
-          if (!res.ok) throw new Error(data.error || ('Error ' + res.status));
-          return data;
-        }, function () { throw new Error('Error ' + res.status); });
-      });
-    }
+    var go = el('button', { class: 'btn primary', type: 'button', text: 'Add note' });
 
     go.addEventListener('click', function () {
-      var chosen = Array.prototype.slice.call(files.files);
-      if (!chosen.length) { result.textContent = 'Choose at least one file.'; return; }
-      var onConflict = copy.checked ? 'copy' : 'skip';
+      if (!body.value.trim()) { result.className = 'error'; result.textContent = 'Write something first.'; return; }
       go.disabled = true;
       result.className = 'note';
-      result.textContent = 'Importing...';
-      Promise.all(chosen.map(function (file) {
-        return file.text().then(function (text) { return { name: file.name, text: text }; });
-      })).then(function (read) {
-        var markdown = [];
-        var jobs = [];
-        read.forEach(function (file) {
-          if (/\.json$/i.test(file.name)) {
-            var backup;
-            try { backup = JSON.parse(file.text); } catch (e) { jobs.push(Promise.reject(new Error(file.name + ': not valid JSON'))); return; }
-            jobs.push(send({ onConflict: onConflict, backup: backup }));
-          } else {
-            markdown.push({ title: file.name.replace(/\.(md|markdown|txt)$/i, ''), body: file.text });
-          }
+      result.textContent = 'Adding...';
+      api('/api/v1/import', { method: 'POST', body: JSON.stringify({ notes: [{ title: title.value, body: body.value }] }) })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            if (!res.ok) throw new Error(data.error || ('Error ' + res.status));
+          }, function () { throw new Error('Error ' + res.status); });
+        })
+        .then(function () { close(); loadNotesQuiet(); })
+        .catch(function (error) {
+          result.className = 'error';
+          result.textContent = error.message;
+          go.disabled = false;
         });
-        if (markdown.length) jobs.push(send({ onConflict: onConflict, notes: markdown }));
-        return Promise.all(jobs);
-      }).then(function (results) {
-        var added = 0, skipped = 0;
-        results.forEach(function (item) { added += item.added; skipped += item.skipped; });
-        result.textContent = added + ' added, ' + skipped + ' skipped.';
-        files.value = '';
-        loadNotesQuiet();
-      }).catch(function (error) {
-        result.className = 'error';
-        result.textContent = error.message;
-      }).then(function () { go.disabled = false; });
     });
 
     return el('div', { class: 'panel' }, [
-      el('div', { class: 'bar' }, [files]),
-      el('div', { class: 'bar' }, [
-        el('label', {}, [skip, el('span', { text: ' Skip duplicates' })]),
-        el('label', {}, [copy, el('span', { text: ' Import duplicates as copies' })])
-      ]),
+      el('div', { class: 'bar' }, [title]),
+      el('div', { class: 'bar' }, [body]),
       el('div', { class: 'bar' }, [go]),
       result
     ]);
