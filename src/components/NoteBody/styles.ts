@@ -16,6 +16,24 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
     minHeight: 240,
   },
+  textLastWrap: {
+    flexGrow: 1,
+  },
+  linkPill: {
+    position: 'absolute',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.line,
+    elevation: 4,
+  },
+  linkPillLabel: {
+    color: colors.accentSoft,
+    fontSize: 13,
+    fontWeight: '600',
+  },
   textMiddle: {
     minHeight: 32,
   },

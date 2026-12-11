@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
+import { Linking, Text, View } from 'react-native';
 import {
   EnrichedMarkdownTextInput,
   type EnrichedMarkdownTextInputInstance,
@@ -8,6 +9,8 @@ import {
 import type { LineSelection } from '@/utils/blockOps';
 import type { Block } from '@/utils/blocks';
 import { moveHeadingDown } from '@/utils/headings';
+import { linkAt, toOpenableUrl } from '@/utils/links';
+import { Touchable } from '@/components/Touchable/Touchable';
 import { colors } from '@/utils/theme';
 import { styles } from './styles';
 
@@ -65,7 +68,15 @@ export const TextBlock = memo(function TextBlock({
   const loadingRef = useRef(load.headings.length > 0);
   const burstBaseRef = useRef(block.text);
   const lastChangeRef = useRef(0);
-  const lastRectRef = useRef<{ y: number; height: number } | null>(null);
+  const lastRectRef = useRef<{ x: number; y: number; height: number } | null>(null);
+  const linkRef = useRef<string | null>(null);
+  const [link, setLink] = useState<{ url: string; x: number; y: number } | null>(null);
+
+  function syncLink(url: string | null) {
+    linkRef.current = url;
+    const rect = lastRectRef.current;
+    setLink(url && rect ? { url, x: rect.x, y: rect.y } : null);
+  }
 
   function handleMarkdown(markdown: string) {
     const previous = markdownRef.current;
@@ -134,45 +145,57 @@ export const TextBlock = memo(function TextBlock({
   });
 
   return (
-    <EnrichedMarkdownTextInput
-      ref={inputRef}
-      defaultValue={load.text}
-      onChangeText={(text) => {
-        plainRef.current = text;
-        onPlainLength(block.id, text.length);
-      }}
-      onChangeMarkdown={handleMarkdown}
-      onCaretRectChange={(rect) => {
-        lastRectRef.current = rect;
-        if (!fixingRef.current && !loadingRef.current) reportCaret(rect);
-      }}
-      onKeyPress={(event) => {
-        const { start, end } = caretRef.current;
-        if (event.nativeEvent.key === 'Backspace' && start === 0 && end === 0) {
-          onBackspaceStart(block.id);
-        }
-      }}
-      onChangeSelection={({ start, end }) => {
-        caretRef.current = { start, end };
-        const plain = plainRef.current;
-        const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;
-        const endsOnBreak = end > start && plain[end - 1] === '\n';
-        onSelect(block.id, {
-          startLine: lineAt(start),
-          endLine: lineAt(endsOnBreak ? end - 1 : end),
-          collapsed: start === end,
-        });
-      }}
-      onFocus={() => onFocus(block.id)}
-      markdownShortcuts
-      scrollEnabled={false}
-      markdownStyle={editorStyle}
-      placeholder={showPlaceholder ? 'Write the note' : undefined}
-      placeholderTextColor={colors.textFaint}
-      cursorColor={colors.accent}
-      selectionColor={colors.accentSoft}
-      style={[styles.text, isLast ? styles.textLast : styles.textMiddle]}
-    />
+    <View style={isLast ? styles.textLastWrap : undefined}>
+      <EnrichedMarkdownTextInput
+        ref={inputRef}
+        defaultValue={load.text}
+        onChangeText={(text) => {
+          plainRef.current = text;
+          onPlainLength(block.id, text.length);
+        }}
+        onChangeMarkdown={handleMarkdown}
+        onCaretRectChange={(rect) => {
+          lastRectRef.current = rect;
+          if (linkRef.current) syncLink(linkRef.current);
+          if (!fixingRef.current && !loadingRef.current) reportCaret(rect);
+        }}
+        onKeyPress={(event) => {
+          const { start, end } = caretRef.current;
+          if (event.nativeEvent.key === 'Backspace' && start === 0 && end === 0) {
+            onBackspaceStart(block.id);
+          }
+        }}
+        onChangeSelection={({ start, end }) => {
+          caretRef.current = { start, end };
+          syncLink(start === end ? linkAt(markdownRef.current, start) : null);
+          const plain = plainRef.current;
+          const lineAt = (offset: number) => plain.slice(0, offset).split('\n').length - 1;
+          const endsOnBreak = end > start && plain[end - 1] === '\n';
+          onSelect(block.id, {
+            startLine: lineAt(start),
+            endLine: lineAt(endsOnBreak ? end - 1 : end),
+            collapsed: start === end,
+          });
+        }}
+        onFocus={() => onFocus(block.id)}
+        markdownShortcuts
+        scrollEnabled={false}
+        markdownStyle={editorStyle}
+        placeholder={showPlaceholder ? 'Write the note' : undefined}
+        placeholderTextColor={colors.textFaint}
+        cursorColor={colors.accent}
+        selectionColor={colors.accentSoft}
+        style={[styles.text, isLast ? styles.textLast : styles.textMiddle]}
+      />
+      {link ? (
+        <Touchable
+          style={[styles.linkPill, { top: link.y - 38, left: Math.max(0, link.x - 40) }]}
+          onPress={() => void Linking.openURL(toOpenableUrl(link.url))}
+        >
+          <Text style={styles.linkPillLabel}>Open</Text>
+        </Touchable>
+      ) : null}
+    </View>
   );
 });
 
