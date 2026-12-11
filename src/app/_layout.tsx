@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { SharingIndicator } from '@/components/SharingIndicator/SharingIndicator';
 import { migrate } from '@/db/migrate';
 import { colors } from '@/utils/theme';
 
@@ -26,6 +27,7 @@ export default function RootLayout() {
               animation: 'ios_from_right',
             }}
           />
+          <SharingIndicator />
         </SQLiteProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

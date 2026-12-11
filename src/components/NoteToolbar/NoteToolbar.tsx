@@ -2,6 +2,7 @@ import { Animated, Text, View } from 'react-native';
 
 import type { NoteSaveStatus } from '@/types';
 import { Touchable } from '@/components/Touchable/Touchable';
+import { SharingDot } from '@/components/SharingIndicator/SharingIndicator';
 import { ArrowLeft, MoreVertical } from '@/components/icons';
 import { colors } from '@/utils/theme';
 import { styles } from './styles';
@@ -48,6 +49,7 @@ export function NoteToolbar({ title, status, scrollY, onBack, onMore }: NoteTool
         ) : null}
       </View>
       <Text style={[styles.status, status === 'Failed' && styles.statusFailed]}>{status}</Text>
+      <SharingDot />
       <Touchable
         onPress={onMore}
         style={styles.toolButton}

@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Check, Copy, Share as ShareIcon } from '@/components/icons';
 import { Touchable } from '@/components/Touchable/Touchable';
 import { sessionCount } from '@/lan/auth';
-import { startSharing, stopSharing, type SharingInfo } from '@/lan/sharing';
+import { getSharing, startSharing, stopSharing, type SharingInfo } from '@/lan/sharing';
 import { styles } from '@/styles/share.styles';
 import { haptics } from '@/utils/haptics';
 import { colors } from '@/utils/theme';
@@ -19,13 +19,13 @@ type Copied = 'address' | 'pin' | null;
 
 export default function ShareScreen() {
   const db = useSQLiteContext();
-  const [info, setInfo] = useState<SharingInfo | null>(null);
+  const [info, setInfo] = useState<SharingInfo | null>(getSharing);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessions, setSessions] = useState(0);
   const [networkChanged, setNetworkChanged] = useState(false);
   const [copied, setCopied] = useState<Copied>(null);
-  const infoRef = useRef<SharingInfo | null>(null);
+  const infoRef = useRef<SharingInfo | null>(getSharing());
 
   const stop = useCallback(async (reason: string | null = null) => {
     infoRef.current = null;
@@ -103,7 +103,7 @@ export default function ShareScreen() {
         <Text style={styles.heading}>Share over LAN</Text>
       </View>
       <Text style={styles.intro}>
-        Open your notes from a browser on the same Wi-Fi. Sharing stops when you leave this screen.
+        Open your notes from a browser on the same Wi-Fi. Sharing keeps running while you use the app, until you stop it.
       </Text>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
