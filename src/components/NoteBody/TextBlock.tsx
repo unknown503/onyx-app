@@ -103,7 +103,7 @@ export const TextBlock = memo(function TextBlock({
 
   useEffect(() => {
     let frame = requestAnimationFrame(() => {
-      inputRef.current?.setValue(load.text);
+      if (load.text) inputRef.current?.setValue(load.text);
       if (load.headings.length === 0) return;
       let attempts = 0;
       const applyHeadings = () => {
