@@ -25,7 +25,6 @@ export type TextBlockProps = {
 };
 
 const CARET_SETTLE_MS = 100;
-const MAX_LOAD_FRAMES = 10;
 
 // The Android parser re-inserts blank lines around headings it loads, so
 // headings are loaded as plain lines and styled afterwards.
@@ -43,6 +42,7 @@ function planLoad(markdown: string): { text: string; headings: { line: number; l
   return { text, headings };
 }
 const BURST_MS = 150;
+const LIST_PREFIX = /^\s*(?:[-*+] |\d+\. )/;
 
 export const TextBlock = memo(function TextBlock({
   block,
@@ -105,19 +105,15 @@ export const TextBlock = memo(function TextBlock({
     let frame = requestAnimationFrame(() => {
       if (load.text) inputRef.current?.setValue(load.text);
       if (load.headings.length === 0) return;
-      let attempts = 0;
       const applyHeadings = () => {
         const input = inputRef.current;
-        const plainLines = plainRef.current.split('\n');
-        if (plainLines.length !== load.text.split('\n').length && attempts++ < MAX_LOAD_FRAMES) {
-          frame = requestAnimationFrame(applyHeadings);
-          return;
-        }
+        const plainLines = load.text.split('\n').map((line) => line.replace(LIST_PREFIX, ''));
+        const offsets = load.headings.map(({ line, level }) => ({
+          offset: plainLines.slice(0, line).reduce((sum, text) => sum + text.length + 1, 0),
+          level,
+        }));
         if (input) {
-          for (const { line, level } of load.headings) {
-            const offset = plainLines
-              .slice(0, line)
-              .reduce((sum, text) => sum + text.length + 1, 0);
+          for (const { offset, level } of offsets) {
             input.setSelection(offset, offset);
             input.toggleHeading(level);
           }
