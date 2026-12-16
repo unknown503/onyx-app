@@ -1,7 +1,6 @@
 import { type EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown';
 import { type RefObject } from 'react';
 import { Text, View } from 'react-native';
-
 import type { NoteBodyHandle } from '@/components/NoteBody/NoteBody';
 import { Touchable } from '@/components/Touchable/Touchable';
 import { styles } from './styles';
@@ -47,6 +46,9 @@ export function FormatBar({ bodyRef, bottomInset, onHeightChange }: FormatBarPro
             >
               {item.label}
             </Text>
+            {item.label === 'S' && (
+              <View style={styles.strikeLine} />
+            )}
           </Touchable>
         ))}
         <Touchable style={styles.formatButton} onPress={() => bodyRef.current?.addTask()}>

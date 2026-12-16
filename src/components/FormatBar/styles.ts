@@ -25,11 +25,19 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
+    position: 'relative',
   },
   formatLabel: {
     color: colors.text,
     fontSize: 13,
     textAlign: 'center',
     fontWeight: '600',
+  },
+  strikeLine: {
+    position: 'absolute',
+    height: 1,
+    backgroundColor: colors.text,
+    left: 14,
+    right: 14,
   },
 });
