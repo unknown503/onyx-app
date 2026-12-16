@@ -87,7 +87,6 @@ function send(socket: Socket, response: HttpResponse) {
     .map(([name, value]) => `${name}: ${value}\r\n`)
     .join('');
   const text = `HTTP/1.1 ${response.status} ${STATUS_TEXT[response.status] ?? 'Status'}\r\n${head}\r\n${body}`;
-  // end() only once the async native write has finished, or the socket closes mid-write.
   socket.write(text, 'utf8', () => socket.end());
 }
 
