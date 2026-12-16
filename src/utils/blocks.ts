@@ -75,26 +75,47 @@ export function parseBlocks(markdown: string): Block[] {
   return normalizeBlocks(trimAroundTasks(blocks));
 }
 
+function isGapBetweenTasks(blocks: Block[], index: number): boolean {
+  const block = blocks[index];
+  return (
+    block.type === 'text' &&
+    block.text.trim() === '' &&
+    blocks[index - 1]?.type === 'task' &&
+    blocks[index + 1]?.type === 'task'
+  );
+}
+
 export function serializeBlocks(blocks: Block[]): string {
-  const trimmed = blocks.some((block) => block.type === 'task')
-    ? trimAroundTasks(blocks.filter((block) => block.type === 'task' || block.text.trim() !== ''))
+  const hasTasks = blocks.some((block) => block.type === 'task');
+  const kept = hasTasks
+    ? blocks.filter(
+        (block, index) =>
+          block.type === 'task' || block.text.trim() !== '' || isGapBetweenTasks(blocks, index),
+      )
     : blocks;
+  const trimmed = hasTasks ? trimAroundTasks(kept) : kept;
   let result = '';
   let previous: Block | undefined;
-  for (const block of trimmed) {
+  let gap = false;
+  trimmed.forEach((block, index) => {
+    if (hasTasks && isGapBetweenTasks(trimmed, index)) {
+      gap = true;
+      return;
+    }
     const part =
       block.type === 'text'
         ? block.text
         : block.items.map((item) => `- [${item.checked ? 'x' : ' '}] ${item.text}`).join('\n');
     if (part.length === 0) {
-      continue;
+      return;
     }
     if (previous) {
-      result += previous.type !== block.type ? '\n\n' : '\n';
+      result += gap || previous.type !== block.type ? '\n\n' : '\n';
     }
+    gap = false;
     result += part;
     previous = block;
-  }
+  });
   return result;
 }
 

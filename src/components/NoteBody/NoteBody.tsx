@@ -63,6 +63,7 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
   const focusRef = useRef<Focus | null>(null);
   const selectionRef = useRef<(LineSelection & { id: string }) | null>(null);
   const pendingFocus = useRef<Focus | null>(null);
+  const submitTarget = useRef<{ blockId: string; itemId: string } | null>(null);
   const plainLengths = useRef<Record<string, number>>({});
   const textInputs = useRef<Record<string, EnrichedMarkdownTextInputInstance | null>>({});
   const taskInputs = useRef<Record<string, ComponentRef<typeof TextInput> | null>>({});
@@ -141,6 +142,8 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
     }
     pendingFocus.current = null;
     requestAnimationFrame(() => focusTarget(target));
+    const restore = setTimeout(() => focusTarget(target, false), KEYBOARD_RESTORE_MS);
+    return () => clearTimeout(restore);
   }, [blocks, focusTarget]);
 
   function addTask() {
@@ -246,10 +249,24 @@ export function NoteBody({ initialMarkdown, onChange, onCaretMove, ref }: NoteBo
   );
   const focusItem = useCallback((blockId: string, itemId: string) => {
     focusRef.current = { kind: 'task', blockId, itemId };
+    if (submitTarget.current?.itemId === itemId) {
+      submitTarget.current = null;
+    }
   }, []);
   const submit = useCallback(
-    (blockId: string, itemId: string, caret: number) =>
-      apply(submitItem(blocksRef.current, blockId, itemId, caret)),
+    (blockId: string, itemId: string, caret: number) => {
+      const target = submitTarget.current;
+      const exists = (id: string) =>
+        blocksRef.current.some(
+          (block) => block.id === blockId && block.type === 'task' && block.items.some((item) => item.id === id),
+        );
+      const pending = target?.blockId === blockId && exists(target.itemId) ? target.itemId : null;
+      const edit = pending
+        ? submitItem(blocksRef.current, blockId, pending, 0)
+        : submitItem(blocksRef.current, blockId, itemId, caret);
+      submitTarget.current = edit?.focus?.kind === 'task' ? edit.focus : null;
+      apply(edit);
+    },
     [apply],
   );
   const backspaceItem = useCallback(

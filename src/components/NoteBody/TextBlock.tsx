@@ -29,8 +29,6 @@ export type TextBlockProps = {
 
 const CARET_SETTLE_MS = 100;
 
-// The Android parser re-inserts blank lines around headings it loads, so
-// headings are loaded as plain lines and styled afterwards.
 function planLoad(markdown: string): { text: string; headings: { line: number; level: HeadingLevel }[] } {
   const headings: { line: number; level: HeadingLevel }[] = [];
   const lines: string[] = [];

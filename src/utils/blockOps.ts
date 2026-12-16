@@ -95,8 +95,13 @@ export function convertLinesToTasks(
   const before = lines.slice(0, startLine).join('\n').replace(/\n+$/, '');
   const after = lines.slice(endLine + 1).join('\n').replace(/^\n+/, '');
   const taskBlock: Block = { id: `${items[0].id}-block`, type: 'task', items };
+  const keepGap = !before && startLine > 0 && blocks[blockIndex - 1]?.type === 'task';
   const replacement: Block[] = [
-    ...(before ? [newTextBlock(before)] : []),
+    ...(keepGap && block.text.trim() === ''
+      ? [{ ...block, text: '' }]
+      : before || keepGap
+        ? [newTextBlock(before)]
+        : []),
     taskBlock,
     ...(after ? [newTextBlock(after)] : []),
   ];
