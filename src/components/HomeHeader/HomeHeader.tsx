@@ -1,10 +1,11 @@
-import { type ComponentRef, useRef } from 'react';
-import { Animated, Text, TextInput, View } from 'react-native';
+import { type ComponentRef, useRef } from "react";
+import { Animated, Text, TextInput, View } from "react-native";
 
-import { colors } from '@/utils/theme';
-import { Touchable } from '@/components/Touchable/Touchable';
-import { CopyCheck, Menu, Search, X } from '@/components/icons';
-import { styles } from './styles';
+import { colors } from "@/utils/theme";
+import { Touchable } from "@/components/Touchable/Touchable";
+import { CopyCheck, Menu, Search, X } from "@/components/icons";
+import { styles } from "./styles";
+import { Backspace } from "../icons/Backspace";
 
 const KICKER_HEIGHT = 16;
 
@@ -35,15 +36,25 @@ export function HomeHeader({
   return (
     <>
       <View style={styles.header}>
-        <Touchable style={styles.menu} onPress={onMenu} accessibilityLabel="Open menu">
+        <Touchable
+          style={styles.menu}
+          onPress={onMenu}
+          accessibilityLabel="Open menu"
+        >
           <Menu size={22} color={colors.text} />
         </Touchable>
         <View style={styles.headingWrap}>
           <Animated.View
             style={{
-              opacity: kicker.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 1] }),
-              height: kicker.interpolate({ inputRange: [0, 1], outputRange: [0, KICKER_HEIGHT] }),
-              overflow: 'hidden',
+              opacity: kicker.interpolate({
+                inputRange: [0, 0.6, 1],
+                outputRange: [0, 0, 1],
+              }),
+              height: kicker.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, KICKER_HEIGHT],
+              }),
+              overflow: "hidden",
             }}
           >
             <Text style={styles.kicker}>Onyx</Text>
@@ -55,14 +66,17 @@ export function HomeHeader({
         <Touchable
           style={[styles.searchToggle, selectMode && styles.toggleOn]}
           onPress={onToggleSelect}
-          accessibilityLabel={selectMode ? 'Cancel selection' : 'Select notes'}
+          accessibilityLabel={selectMode ? "Cancel selection" : "Select notes"}
         >
-          <CopyCheck size={22} color={selectMode ? colors.onFilled : colors.text} />
+          <CopyCheck
+            size={22}
+            color={selectMode ? colors.onFilled : colors.text}
+          />
         </Touchable>
         <Touchable
           style={styles.searchToggle}
           onPress={onToggleSearch}
-          accessibilityLabel={searchOpen ? 'Close search' : 'Search notes'}
+          accessibilityLabel={searchOpen ? "Close search" : "Search notes"}
         >
           {searchOpen ? (
             <X size={22} color={colors.text} />
@@ -86,16 +100,16 @@ export function HomeHeader({
               autoCorrect={false}
               returnKeyType="search"
             />
-            {query.length > 0 ? (
+            {!!query.length ? (
               <Touchable
                 style={styles.clearButton}
                 accessibilityLabel="Clear search"
                 onPress={() => {
-                  onQueryChange('');
+                  onQueryChange("");
                   inputRef.current?.focus();
                 }}
               >
-                <Text style={styles.clearLabel}>Clear</Text>
+                <Backspace size={20} />
               </Touchable>
             ) : null}
           </View>

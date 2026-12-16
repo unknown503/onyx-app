@@ -68,10 +68,11 @@ export const styles = StyleSheet.create({
     fontSize: 15,
   },
   clearButton: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   clearLabel: {
     color: colors.textDim,
