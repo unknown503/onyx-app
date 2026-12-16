@@ -38,7 +38,7 @@ import { afterKeyboardHidden } from '@/utils/keyboard';
 import { haptics } from '@/utils/haptics';
 import { shareNote, trashManyWithUndo, trashWithUndo } from '@/utils/noteActions';
 import { useCompactHeader } from '@/hooks/useCompactHeader';
-import { useLibrary } from '@/hooks/useLibrary';
+import { SelectionTypeAll, useLibrary } from '@/hooks/useLibrary';
 import { useLibraryActions } from '@/hooks/useLibraryActions';
 import { styles } from '@/styles/home.styles';
 import { colors, folderPalette, spacing } from '@/utils/theme';
@@ -146,16 +146,21 @@ export default function HomeScreen() {
     setDrawerOpen(false);
   }
 
-  
   useEffect(() => {
-    if (!selectMode) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setSelectMode(false);
-      setSelectedIds([]);
-      return true;
+      if (selectMode) {
+        setSelectMode(false);
+        setSelectedIds([]);
+        return true;
+      }
+      if (selection.type !== 'all') {
+        setSelection(SelectionTypeAll);
+        return true;
+      }
+      return false;
     });
     return () => subscription.remove();
-  }, [selectMode]);
+  }, [selectMode, selection, setSelection]);
 
   return (
     <View style={styles.root}>

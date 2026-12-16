@@ -7,12 +7,13 @@ import { onLibraryChanged } from '@/utils/events';
 import type { Folder, LibraryCounts, NoteListItem, Selection } from '@/types';
 import { useDebouncedValue } from './useDebouncedValue';
 
+export const SelectionTypeAll: Selection = { type: 'all' };
 const SEARCH_DEBOUNCE_MS = 200;
 const emptyCounts: LibraryCounts = { all: 0, uncategorized: 0, trash: 0, byFolder: {} };
 
 export function useLibrary() {
   const db = useSQLiteContext();
-  const [selection, setSelection] = useState<Selection>({ type: 'all' });
+  const [selection, setSelection] = useState<Selection>(SelectionTypeAll);
   const [query, setQuery] = useState('');
   const [notes, setNotes] = useState<NoteListItem[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -34,7 +35,7 @@ export function useLibrary() {
     setSelection((current) =>
       current.type === 'folder' &&
       !nextFolders.some((folder) => folder.id === current.folderId)
-        ? { type: 'all' }
+        ? SelectionTypeAll
         : current,
     );
   }, [db]);
