@@ -11,7 +11,7 @@ const formatActions: {
   run: (input: EnrichedMarkdownTextInputInstance) => void;
 }[] = [
   { label: 'B', run: (input) => input.toggleBold() },
-  { label: 'I', run: (input) => input.toggleItalic() },
+  { label: 'S', run: (input) => input.toggleStrikethrough() },
   { label: 'H', run: (input) => input.toggleHeading(2) },
   { label: '•', run: (input) => input.toggleUnorderedList() },
   { label: '1.', run: (input) => input.toggleOrderedList() },
@@ -38,7 +38,13 @@ export function FormatBar({ bodyRef, bottomInset, onHeightChange }: FormatBarPro
             style={styles.formatButton}
             onPress={() => bodyRef.current?.format(item.run)}
           >
-            <Text style={styles.formatLabel} numberOfLines={1}>
+            <Text
+              style={[
+                styles.formatLabel,
+                item.label === 'S' && { textDecorationLine: 'line-through' },
+              ]}
+              numberOfLines={1}
+            >
               {item.label}
             </Text>
           </Touchable>
