@@ -1,3 +1,4 @@
+import { type ComponentRef, useRef } from 'react';
 import { Animated, Text, TextInput, View } from 'react-native';
 
 import { colors } from '@/utils/theme';
@@ -30,6 +31,7 @@ export function HomeHeader({
   onToggleSearch,
   onQueryChange,
 }: HomeHeaderProps) {
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <>
       <View style={styles.header}>
@@ -74,6 +76,7 @@ export function HomeHeader({
         <View style={styles.searchWrap}>
           <View style={styles.searchBox}>
             <TextInput
+              ref={inputRef}
               autoFocus
               value={query}
               onChangeText={onQueryChange}
@@ -84,7 +87,14 @@ export function HomeHeader({
               returnKeyType="search"
             />
             {query.length > 0 ? (
-              <Touchable style={styles.clearButton} onPress={() => onQueryChange('')}>
+              <Touchable
+                style={styles.clearButton}
+                accessibilityLabel="Clear search"
+                onPress={() => {
+                  onQueryChange('');
+                  inputRef.current?.focus();
+                }}
+              >
                 <Text style={styles.clearLabel}>Clear</Text>
               </Touchable>
             ) : null}

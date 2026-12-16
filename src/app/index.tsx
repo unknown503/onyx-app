@@ -153,6 +153,11 @@ export default function HomeScreen() {
         setSelectedIds([]);
         return true;
       }
+      if (searchOpen) {
+        if (query) setQuery('');
+        else setSearchOpen(false);
+        return true;
+      }
       if (selection.type !== 'all') {
         setSelection(SelectionTypeAll);
         return true;
@@ -160,7 +165,7 @@ export default function HomeScreen() {
       return false;
     });
     return () => subscription.remove();
-  }, [selectMode, selection, setSelection]);
+  }, [selectMode, searchOpen, query, selection, setSelection, setQuery]);
 
   return (
     <View style={styles.root}>
