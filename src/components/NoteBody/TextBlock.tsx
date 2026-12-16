@@ -32,17 +32,15 @@ const CARET_SETTLE_MS = 100;
 function planLoad(markdown: string): { text: string; headings: { line: number; level: HeadingLevel }[] } {
   const headings: { line: number; level: HeadingLevel }[] = [];
   const lines: string[] = [];
-  const source = markdown.split('\n');
-  source.forEach((line, index) => {
+  markdown.split('\n').forEach((line) => {
     const match = /^(#{1,6}) (.+)$/.exec(line);
     if (!match) {
       lines.push(line);
       return;
     }
+    if (lines.length > 0 && lines[lines.length - 1].trim() !== '') lines.push('');
     headings.push({ line: lines.length, level: match[1].length as HeadingLevel });
     lines.push(match[2]);
-    const next = source[index + 1];
-    if (next !== undefined && next.trim() !== '') lines.push('');
   });
   const text = lines.join('\n');
   return { text, headings };
